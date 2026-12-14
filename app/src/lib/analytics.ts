@@ -35,11 +35,15 @@ type TrackAnalyticsOptions = {
 
 const ANALYTICS_VISITOR_STORAGE_KEY = "arcane-ledger.analytics.visitorId";
 const ANALYTICS_SESSION_STORAGE_KEY = "arcane-ledger.analytics.sessionId";
-const ANALYTICS_FLUSH_DELAY_MS = 10_000;
+const ANALYTICS_FLUSH_DELAY_MS = 3_000;
+const ANALYTICS_SEND_TIMEOUT_MS = 15_000;
 const ANALYTICS_BATCH_LIMIT = 20;
+const ANALYTICS_BATCH_BYTE_LIMIT = 24 * 1024;
+const ANALYTICS_QUEUE_LIMIT = 100;
 const analyticsQueue: AnalyticsEvent[] = [];
 
 let flushTimerId: number | null = null;
+let analyticsSendInFlight = false;
 let analyticsBootstrapped = false;
 let offlineStateTracked = false;
 
@@ -202,19 +206,47 @@ function sanitizePrimitiveRecord(
   return Object.keys(sanitized).length > 0 ? sanitized : undefined;
 }
 
-function captureAnalyticsSendError(error: unknown) {
-  if (isBrowserOffline()) {
-    return;
+function takeAnalyticsBatch() {
+  const encoder = new TextEncoder();
+  const serializedEvents: string[] = [];
+  let bytes = '{"events":[]}'.length;
+
+  while (analyticsQueue.length > 0 && serializedEvents.length < ANALYTICS_BATCH_LIMIT) {
+    const serialized = JSON.stringify(analyticsQueue[0]);
+    const eventBytes = encoder.encode(serialized).byteLength;
+    const batchBytes = bytes + eventBytes + (serializedEvents.length > 0 ? 1 : 0);
+
+    if (batchBytes > ANALYTICS_BATCH_BYTE_LIMIT && serializedEvents.length > 0) break;
+
+    analyticsQueue.shift();
+    if (batchBytes <= ANALYTICS_BATCH_BYTE_LIMIT) {
+      serializedEvents.push(serialized);
+      bytes = batchBytes;
+    }
   }
 
+  return serializedEvents.length > 0
+    ? { body: `{"events":[${serializedEvents.join(",")}]}`, bytes }
+    : null;
+}
+
+function captureAnalyticsSendError(
+  error: unknown,
+  { keepalive, bytes, status }: { keepalive: boolean; bytes: number; status?: number }
+) {
   captureAppError(error, {
     area: "analytics",
     action: "send",
-    level: "warning"
+    level: "warning",
+    tags: { flush: keepalive ? "page-hidden" : "foreground" },
+    extra: { bytes, status }
   });
 }
 
-async function sendAnalyticsBatch(events: AnalyticsEvent[]) {
+async function sendAnalyticsBatch(
+  { body, bytes }: { body: string; bytes: number },
+  keepalive: boolean
+) {
   const apiBaseUrl = getApiBaseUrl();
 
   if (!apiBaseUrl || isBrowserOffline()) {
@@ -222,23 +254,40 @@ async function sendAnalyticsBatch(events: AnalyticsEvent[]) {
   }
 
   const requestUrl = new URL("analytics/events", apiBaseUrl).toString();
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), ANALYTICS_SEND_TIMEOUT_MS);
 
+  let response: Response;
   try {
-    const response = await fetch(requestUrl, {
+    response = await fetch(requestUrl, {
       method: "POST",
       credentials: "include",
-      keepalive: true,
+      keepalive,
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ events })
+      body
     });
-
-    if (!response.ok && response.status !== 429) {
-      throw new Error(`Analytics request failed with status ${response.status}.`);
-    }
   } catch (error) {
-    captureAnalyticsSendError(error);
+    // A page-hide send is best effort and may reach the server after the client disconnects.
+    if (!keepalive && !isBrowserOffline()) {
+      captureAnalyticsSendError(error, { keepalive, bytes });
+    }
+    return;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+
+  if (!response.ok && response.status !== 429) {
+    captureAnalyticsSendError(
+      new Error(`Analytics request failed with status ${response.status}.`),
+      {
+        keepalive,
+        bytes,
+        status: response.status
+      }
+    );
   }
 }
 
@@ -251,37 +300,48 @@ function clearFlushTimer() {
   flushTimerId = null;
 }
 
-export function flushAnalytics() {
+function flushAnalytics(keepalive = false) {
   clearFlushTimer();
 
-  if (analyticsQueue.length === 0 || isBrowserOffline()) {
+  if (isBrowserOffline()) {
     analyticsQueue.length = 0;
     return;
   }
 
-  const events = analyticsQueue.splice(0, ANALYTICS_BATCH_LIMIT);
-  void sendAnalyticsBatch(events);
+  if (analyticsSendInFlight || (!keepalive && document.visibilityState === "hidden")) return;
 
-  if (analyticsQueue.length > 0) {
-    flushTimerId = window.setTimeout(flushAnalytics, ANALYTICS_FLUSH_DELAY_MS);
-  }
+  const batch = takeAnalyticsBatch();
+  if (!batch) return;
+
+  analyticsSendInFlight = true;
+  void sendAnalyticsBatch(batch, keepalive).finally(() => {
+    analyticsSendInFlight = false;
+    scheduleAnalyticsFlush();
+  });
 }
 
 function scheduleAnalyticsFlush() {
+  if (
+    analyticsSendInFlight ||
+    analyticsQueue.length === 0 ||
+    typeof window === "undefined" ||
+    document.visibilityState === "hidden"
+  ) {
+    return;
+  }
+
   if (analyticsQueue.length >= ANALYTICS_BATCH_LIMIT) {
     flushAnalytics();
     return;
   }
 
-  if (flushTimerId !== null || typeof window === "undefined") {
-    return;
+  if (flushTimerId === null) {
+    flushTimerId = window.setTimeout(flushAnalytics, ANALYTICS_FLUSH_DELAY_MS);
   }
-
-  flushTimerId = window.setTimeout(flushAnalytics, ANALYTICS_FLUSH_DELAY_MS);
 }
 
 export function trackAnalyticsEvent(name: AnalyticsEventName, options: TrackAnalyticsOptions = {}) {
-  if (isBrowserOffline()) {
+  if (isBrowserOffline() || analyticsQueue.length >= ANALYTICS_QUEUE_LIMIT) {
     return;
   }
 
@@ -331,8 +391,6 @@ export function bootstrapAnalytics() {
     }
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      flushAnalytics();
-    }
+    flushAnalytics(document.visibilityState === "hidden");
   });
 }

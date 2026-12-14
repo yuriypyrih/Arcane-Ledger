@@ -1893,16 +1893,14 @@ export function useActionsWidgetExecution(context: ActionsWidgetExecutionContext
   }
 
   function getWeaponDamageRollFormula(action: WeaponAction): string {
+    const damageFormula = action.damageFormula.replace(/(\d*d\d+)\s*\(min\s*(\d+)\)/gi, "$1m$2");
     const damageAbilityModifier = action.damageAbilityModifier ?? action.abilityModifier;
     const numericDamageBonusTotal = action.damageBonusEntries.reduce(
       (total, entry) => total + (entry.value ?? 0),
       0
     );
 
-    return appendRollModifier(
-      action.damageFormula,
-      damageAbilityModifier + numericDamageBonusTotal
-    );
+    return appendRollModifier(damageFormula, damageAbilityModifier + numericDamageBonusTotal);
   }
 
   function handleWeaponDamageRoll(action: WeaponAction) {

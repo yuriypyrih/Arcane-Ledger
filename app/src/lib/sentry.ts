@@ -26,6 +26,7 @@ const TRUNCATED_VALUE = "[Truncated]";
 const MAX_SANITIZE_DEPTH = 3;
 const MAX_OBJECT_KEYS = 20;
 const MAX_STRING_LENGTH = 500;
+const browserExtensionSource = /^(?:chrome|moz|ms-browser|safari|safari-web)-extension:/i;
 
 const sensitiveKeyNames = new Set([
   "authorization",
@@ -196,8 +197,31 @@ function sanitizeEvent(event: ErrorEvent): ErrorEvent {
   };
 }
 
+function isBrowserExtensionError(event: ErrorEvent) {
+  const exceptions = event.exception?.values;
+  if (!exceptions?.length || event.tags?.area) return false;
+
+  const [exception] = exceptions;
+  if (exceptions.length === 1 && !exception.stacktrace?.frames?.length) {
+    return (
+      exception.mechanism?.type === "auto.browser.global_handlers.onunhandledrejection" &&
+      exception.mechanism.handled === false &&
+      exception.value === "Invalid call to runtime.sendMessage(). Tab not found."
+    );
+  }
+
+  return exceptions.every(({ stacktrace }) => {
+    const frames = stacktrace?.frames;
+    return (
+      frames !== undefined &&
+      frames.length > 0 &&
+      frames.every((frame) => browserExtensionSource.test(frame.abs_path ?? frame.filename ?? ""))
+    );
+  });
+}
+
 function beforeSend(event: ErrorEvent): ErrorEvent | null {
-  if (isStaleAssetLoadSentryEvent(event)) {
+  if (isStaleAssetLoadSentryEvent(event) || isBrowserExtensionError(event)) {
     return null;
   }
 
