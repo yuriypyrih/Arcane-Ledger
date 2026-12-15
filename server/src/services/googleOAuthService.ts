@@ -179,6 +179,7 @@ async function fetchGoogleProfile(code: string, payload: GoogleStatePayload): Pr
   if (
     !tokenPayload ||
     typeof tokenPayload.sub !== "string" ||
+    !tokenPayload.sub.trim() ||
     typeof tokenPayload.email !== "string" ||
     typeof tokenPayload.nonce !== "string" ||
     !safeEqual(tokenPayload.nonce, payload.nonce)
@@ -221,74 +222,62 @@ export function createNicknameFromGoogleName(name: unknown): string {
   return nickname.length >= USER_NICKNAME_MIN_LENGTH ? nickname : DEFAULT_USER_NICKNAME;
 }
 
-function assertActive(user: UserDocument) {
-  if (!user.active) {
-    throw new AppError("This account is disabled.", 403, "GOOGLE_ACCOUNT_DISABLED");
-  }
-}
-
-function requireVerifiedEmail(profile: GoogleProfile) {
-  if (!profile.emailVerified) {
-    throw new AppError("Your Google email address is not verified.", 403, "GOOGLE_EMAIL_NOT_VERIFIED");
+function requireGmail(email: string) {
+  if (!/^[^\s@]+@gmail\.com$/.test(email)) {
+    throw new AppError("Google sign-in requires a Gmail address.", 403, "GOOGLE_GMAIL_REQUIRED");
   }
 }
 
 async function findOrCreateGoogleUser(profile: GoogleProfile): Promise<UserDocument> {
+  requireGmail(profile.email);
+  if (!profile.emailVerified) {
+    throw new AppError("Your Google email address is not verified.", 403, "GOOGLE_EMAIL_NOT_VERIFIED");
+  }
+
+  // A returning Google identity takes precedence over an email match.
   const bySubject = await User.findOne({ googleSubject: profile.subject }).select("+active");
-
-  if (bySubject) {
-    assertActive(bySubject);
-    return bySubject;
-  }
-
-  requireVerifiedEmail(profile);
-
-  const byEmail = await User.findOne({ email: profile.email }).select(
-    "+active +googleSubject +passwordHash +emailVerificationTokenHash +emailVerificationTokenExpiresAt"
-  );
-
-  if (byEmail) {
-    assertActive(byEmail);
-
-    if (byEmail.googleSubject && byEmail.googleSubject !== profile.subject) {
-      throw new AppError("This account is linked to a different Google account.", 409, "GOOGLE_ACCOUNT_CONFLICT");
+  const existing = bySubject ?? (await User.findOne({ email: profile.email }).select("+active"));
+  if (existing) {
+    requireGmail(existing.email);
+    if (!existing.active) {
+      throw new AppError("This account is disabled.", 403, "GOOGLE_ACCOUNT_DISABLED");
+    }
+    if (!existing.emailVerifiedAt) {
+      throw new AppError("Verify your Arcane Ledger email first.", 403, "GOOGLE_LOCAL_EMAIL_UNVERIFIED");
     }
 
-    if (!byEmail.emailVerifiedAt) {
-      // Whoever registered this address first never proved they own it. Google just did,
-      // so drop any password they set and every pending verification link.
-      byEmail.passwordHash = undefined;
-      byEmail.passwordChangedAt = new Date();
-      byEmail.emailVerificationTokenHash = undefined;
-      byEmail.emailVerificationTokenExpiresAt = undefined;
-      byEmail.emailVerifiedAt = new Date();
+    // Recheck eligibility in the write. A concurrent link may only win for the same subject.
+    const linked = await User.findOneAndUpdate(
+      {
+        _id: existing._id,
+        email: existing.email,
+        active: true,
+        emailVerifiedAt: { $ne: null },
+        googleSubject: bySubject ? profile.subject : { $in: [null, profile.subject] }
+      },
+      { $set: { googleSubject: profile.subject, lastInteractedAt: new Date() } },
+      { returnDocument: "after" }
+    );
+    if (!linked) {
+      throw new AppError("This account could not be linked.", 409, "GOOGLE_ACCOUNT_CONFLICT");
     }
-
-    byEmail.googleSubject = profile.subject;
-    await byEmail.save({ validateModifiedOnly: true });
-
-    return byEmail;
+    return linked;
   }
 
-  const user = new User({
+  return User.create({
     email: profile.email,
     nickname: createNicknameFromGoogleName(profile.name),
     role: "user",
     googleSubject: profile.subject,
     emailVerifiedAt: new Date(),
+    lastInteractedAt: new Date(),
     preferences: { ...defaultUserPreferences }
   });
-
-  await user.save();
-
-  return user;
 }
 
 export async function resolveGoogleUser(profile: GoogleProfile): Promise<UserDocument> {
-  let user: UserDocument;
-
   try {
-    user = await findOrCreateGoogleUser(profile);
+    return await findOrCreateGoogleUser(profile);
   } catch (error) {
     if (
       typeof error === "object" &&
@@ -297,16 +286,10 @@ export async function resolveGoogleUser(profile: GoogleProfile): Promise<UserDoc
       error.code === DUPLICATE_KEY_ERROR_CODE
     ) {
       // A concurrent request created the same user; resolve against what now exists.
-      user = await findOrCreateGoogleUser(profile);
-    } else {
-      throw error;
+      return findOrCreateGoogleUser(profile);
     }
+    throw error;
   }
-
-  user.lastInteractedAt = new Date();
-  await user.save({ validateModifiedOnly: true });
-
-  return user;
 }
 
 export async function completeGoogleSignIn(input: {
