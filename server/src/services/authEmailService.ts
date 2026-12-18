@@ -15,19 +15,21 @@ function hasRequiredResendConfig(config: ReturnType<typeof getAppConfig>) {
 }
 
 function createHtmlEmail(text: string): string {
-  const escapedText = text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  const escapedText = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   return `<p>${escapedText.replace(/\n/g, "<br />")}</p>`;
 }
 
-export async function sendAuthEmail({ kind = "transactional", to, subject, text }: AuthEmailOptions) {
+export async function sendAuthEmail({
+  kind = "transactional",
+  to,
+  subject,
+  text
+}: AuthEmailOptions) {
   const config = getAppConfig();
 
   if (!hasRequiredResendConfig(config)) {
-    if (config.nodeEnv === "production") {
+    if (config.nodeEnv === "production" && !config.emailFallbackToConsole) {
       throw new AppError("Resend email service is not configured.", 500, "RESEND_NOT_CONFIGURED");
     }
 

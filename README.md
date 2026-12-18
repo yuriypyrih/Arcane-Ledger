@@ -84,12 +84,46 @@ Architecture guides:
 
 - **Frontend**: React, TypeScript, Vite, React Router, Redux Toolkit, React Hook Form, CSS Modules,
   lucide-react, Three.js, `vite-plugin-pwa`, and `vite-plugin-svgr`.
-- **Backend**: Node.js, Express, TypeScript, MongoDB, Mongoose, cookie-based auth, rate limiting,
-  Helmet, image processing, and structured service/controller layers.
+- **Backend**: Node.js, Express, TypeScript, MongoDB, Mongoose, Redis (shared rate-limit counters),
+  cookie-based auth, rate limiting, Helmet, image processing, and structured service/controller
+  layers.
 - **Tooling and delivery**: independent npm projects, ESLint, Prettier, Docker, GitHub Actions,
   Ansible, Netlify configuration, and separate Docker builds for the frontend and backend.
 
 ## Running Locally
+
+### Docker Compose
+
+Run the whole stack (frontend, backend, MongoDB replica set, and Redis) with one command:
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000. The backend API listens on http://localhost:3001. Compose builds
+the images from `app/Dockerfile` and `server/Dockerfile`, sets local defaults for the backend
+(`MONGODB_URI`, `REDIS_URL`, `JWT_SECRET`, `AUTH_COOKIE_SECURE=false`, CORS origins), and keeps
+MongoDB data and Redis append-only data in named volumes. Allowed origins use `localhost`, so open
+the app at `http://localhost:3000`, not `127.0.0.1`.
+
+Optional overrides can be supplied through the shell or a root `.env` file: `VITE_API_BASE_URL`,
+`JWT_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `SENTRY_DSN`, and the `CHARACTER_AVATAR_S3_*` /
+`AWS_*` values. Avatars and Sentry stay disabled when those values are empty.
+
+To send real email, create a Resend API key at <https://resend.com/api-keys> and set
+`RESEND_API_KEY` in a root `.env` file. Without a key, Compose runs with
+`EMAIL_FALLBACK_TO_CONSOLE=true`, so the backend logs each email (including verification and reset
+links) instead of failing. Read those emails with `docker compose logs -f backend`.
+
+```bash
+cp .env.example .env
+# Edit .env and set RESEND_API_KEY=re_...
+docker compose up -d
+```
+
+Stop the stack with `docker compose down`. Add `-v` to also delete the MongoDB and Redis volumes.
+
+### Local development servers
 
 Use Node 22; the backend image processor requires Node 20.9 or newer.
 

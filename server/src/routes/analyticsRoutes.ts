@@ -6,12 +6,14 @@ import {
 } from "../controllers/analyticsController.js";
 import { filterAnalyticsBotRequest } from "../middleware/analyticsBotFilter.js";
 import { requireAdmin, requireAuth } from "../middleware/authMiddleware.js";
+import { createRedisRateLimitStore } from "../middleware/redisRateLimitStore.js";
 
 const ANALYTICS_WINDOW_MS = 60 * 1000;
 
 const analyticsRateLimit = rateLimit({
   windowMs: ANALYTICS_WINDOW_MS,
   limit: 120,
+  store: createRedisRateLimitStore("analytics"),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
