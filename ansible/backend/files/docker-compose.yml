@@ -3,12 +3,22 @@ services:
     image: lausi95/arcane-ledger-backend
     networks: [traefik]
     env_file: [ arcane-ledger-backend.env ]
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on: [ redis ]
     restart: unless-stopped
     labels:
       - traefik.enable=true
       - traefik.http.routers.alb.rule=Host(`backend.arcane-ledger.com`)
       - traefik.http.routers.alb.entrypoints=websecure
       - traefik.http.routers.alb.tls.certresolver=letsencrypt
+
+  redis:
+    image: redis:7-alpine
+    networks: [traefik]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [arcane-ledger-backend-redis:/data]
+    restart: unless-stopped
 
   mongodb:
     image: mongo:8.3.13
@@ -29,3 +39,4 @@ networks:
 
 volumes:
   arcane-ledger-backend-mongodb:
+  arcane-ledger-backend-redis:

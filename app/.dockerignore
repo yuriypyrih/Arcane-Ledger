@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+coverage
+.cache
+.vite
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+*.log

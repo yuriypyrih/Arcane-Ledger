@@ -15,12 +15,14 @@ import {
   verifyEmail
 } from "../controllers/authController.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { createRedisRateLimitStore } from "../middleware/redisRateLimitStore.js";
 
 const AUTH_WRITE_WINDOW_MS = 15 * 60 * 1000;
 
 const authWriteRateLimit = rateLimit({
   windowMs: AUTH_WRITE_WINDOW_MS,
   limit: 50,
+  store: createRedisRateLimitStore("auth-write"),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
