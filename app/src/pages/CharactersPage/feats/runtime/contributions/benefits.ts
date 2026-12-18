@@ -1,7 +1,31 @@
 import { singleAbilityChoices, type SingleAbilityFeat } from "../../singleAbilityChoices";
 import type { FeatContributionContext } from "./types";
+import { helpfulPremonitionReactionId } from "../arcaneOmens";
+import { mistWalkReactionId } from "../ravenloftResources";
+import { createPortalStepAction } from "../portalJumper";
+import {
+  appendPowerSurgeSpellDescription,
+  isPowerSurgeSpell,
+  powerSurgeEffectId,
+  powerSurgeResource
+} from "../arcaneOverload";
+import { getFeatLabel } from "../../catalog";
+import {
+  appendArcaneSafeguardSpellDescription,
+  arcaneSafeguardResistanceBonusActionId,
+  arcaneSafeguardResistanceCastEffect,
+  arcaneSafeguardResistancePath
+} from "../arcaneSafeguard";
+import { smoothTalkerSkillBonus } from "../arcaneEloquence";
+import { knowledgeFromTheDeadSkillBonus } from "../arcaneUndertaker";
+import {
+  appendInspiringMagicSpellDescription,
+  inspiringMagicEffectId,
+  inspiringMagicResource,
+  isInspiringMagicSpell
+} from "../arcaneArtist";
 
-import { FEATS } from "../../../../../codex/entries/enums";
+import { FEATS, REACTION } from "../../../../../codex/entries/enums";
 import {
   STATUS_DURATION_KIND,
   STATUS_ENTRY_GROUP,
@@ -62,6 +86,95 @@ function singleAbilityBonusBuilder(feat: SingleAbilityFeat): FeatContributionBui
 }
 
 export const benefitsBuilders: FeatContributionBuilders = {
+  [FEATS.MIST_WALKER]: ({ contribution, getFeatDescription }) => {
+    contribution.reactions!.push({
+      id: mistWalkReactionId,
+      reaction: REACTION.MIST_WALK,
+      name: "Mist Walk",
+      sourceType: "feat",
+      sourceLabel: getFeatLabel(FEATS.MIST_WALKER),
+      description: filterDescriptionEntries(getFeatDescription(FEATS.MIST_WALKER),
+        (line) => line.startsWith("<strong>Mist Walk.</strong>"))
+    });
+    return true;
+  },
+  [FEATS.PORTAL_JUMPER]: ({ entry, contribution, getFeatDescription }) => {
+    contribution.actionFactories!.push((character) => [createPortalStepAction(character)]);
+    if (entry.portalJumper?.damageType) {
+      const sourceId = `feat-portal-jumper-otherworldly-resilience-${entry.id}`;
+      contribution.statuses!.push({
+        id: sourceId,
+        sourceId,
+        group: STATUS_ENTRY_GROUP.RESISTANCES,
+        value: entry.portalJumper.damageType,
+        source: getFeatLabel(entry.feat),
+        sourceType: STATUS_ENTRY_SOURCE_TYPE.FEAT,
+        duration: { kind: STATUS_DURATION_KIND.INFINITE },
+        description: filterDescriptionEntries(getFeatDescription(entry.feat),
+          (line) => line.startsWith("<strong>Otherworldly Resilience.</strong>")).join("\n")
+      });
+    }
+    return true;
+  },
+  [FEATS.TRANSMUTED_ANATOMY]: ({ contribution }) => {
+    contribution.speedBonuses!.push({ label: "Lengthened Stride", value: 5, movementType: "walk" });
+    return true;
+  },
+  [FEATS.ARCANE_OMENS]: ({ contribution, getFeatDescription }) => {
+    contribution.reactions!.push({
+      id: helpfulPremonitionReactionId,
+      reaction: REACTION.HELPFUL_PREMONITION,
+      name: "Helpful Premonition",
+      sourceType: "feat",
+      sourceLabel: getFeatLabel(FEATS.ARCANE_OMENS),
+      description: filterDescriptionEntries(
+        getFeatDescription(FEATS.ARCANE_OMENS),
+        (entry) => entry.startsWith("<strong>Helpful Premonition.</strong>")
+      )
+    });
+    return true;
+  },
+  [FEATS.ARCANE_OVERLOAD]: ({ contribution }) => {
+    contribution.spellTransforms!.push({
+      id: powerSurgeEffectId,
+      transform: appendPowerSurgeSpellDescription
+    });
+    contribution.spellCastEffects!.push({
+      id: powerSurgeEffectId,
+      apply: (character, { spell }) =>
+        isPowerSurgeSpell(spell) ? powerSurgeResource.spendOne(character) : character
+    });
+    return true;
+  },
+  [FEATS.ARCANE_SAFEGUARD]: ({ contribution }) => {
+    contribution.spellTransforms!.push({
+      id: arcaneSafeguardResistanceBonusActionId,
+      transform: appendArcaneSafeguardSpellDescription
+    });
+    contribution.spellActionPaths!.push(arcaneSafeguardResistancePath);
+    contribution.spellCastEffects!.push(arcaneSafeguardResistanceCastEffect);
+    return true;
+  },
+  [FEATS.ARCANE_ELOQUENCE]: ({ contribution }) => {
+    contribution.skillBonuses!.push(smoothTalkerSkillBonus);
+    return true;
+  },
+  [FEATS.ARCANE_UNDERTAKER]: ({ contribution }) => {
+    contribution.skillBonuses!.push(knowledgeFromTheDeadSkillBonus);
+    return true;
+  },
+  [FEATS.ARCANE_ARTIST]: ({ contribution }) => {
+    contribution.spellTransforms!.push({
+      id: inspiringMagicEffectId,
+      transform: appendInspiringMagicSpellDescription
+    });
+    contribution.spellCastEffects!.push({
+      id: inspiringMagicEffectId,
+      apply: (character, { spell }) =>
+        isInspiringMagicSpell(spell) ? inspiringMagicResource.spendOne(character) : character
+    });
+    return true;
+  },
   [FEATS.ABILITY_SCORE_IMPROVEMENT]: ({ entry, index, contribution }) => {
     if (!entry.abilityScoreImprovement) return false;
     const abilityScoreBonuses = contribution.abilityScoreBonuses!;

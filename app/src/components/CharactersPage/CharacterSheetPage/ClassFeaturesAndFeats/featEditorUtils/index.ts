@@ -1,3 +1,8 @@
+import { getFeatBenefitChoice } from "../../../../../pages/CharactersPage/feats/featBenefitChoices";
+import {
+  getFeatSpellcastingChoiceAbility,
+  hasFeatSpellcastingChoice
+} from "../../../../../pages/CharactersPage/feats/spellcastingChoices";
 import { cantripChoices } from "../../../../../pages/CharactersPage/feats/cantripChoices";
 import { singleAbilityChoices } from "../../../../../pages/CharactersPage/feats/singleAbilityChoices";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -339,6 +344,9 @@ export function createEmptyPendingFeatState(): PendingFeatState {
     emeraldEnclaveFledglingChoice: null,
     harperAgentChoice: null,
     purpleDragonRookChoice: null,
+    featBenefitChoice: null,
+    featSpellcastingChoice: null,
+    echoingSoulChoice: null,
     spellfireSparkChoice: null,
     musicianChoice: null,
     epicBoonAbilityChoice: null,
@@ -992,6 +1000,22 @@ export function createPendingFeatStateForFeat(
     };
   }
 
+  const benefitChoice = getFeatBenefitChoice(feat);
+  if (benefitChoice) {
+    return { ...createEmptyPendingFeatState(), featBenefitChoice: benefitChoice };
+  }
+
+  if (hasFeatSpellcastingChoice(feat)) {
+    return { ...createEmptyPendingFeatState(), featSpellcastingChoice: { feat, ability: "none" } };
+  }
+
+  if (feat === FEATS.ECHOING_SOUL) {
+    return {
+      ...createEmptyPendingFeatState(),
+      echoingSoulChoice: { skillProficiencies: [null, null] }
+    };
+  }
+
   if (feat === FEATS.SPELLFIRE_SPARK) {
     return {
       ...createEmptyPendingFeatState(),
@@ -1092,6 +1116,29 @@ export function createPendingFeatStateForEntry(entry: CharacterFeatEntry): Pendi
       purpleDragonRookChoice: {
         skill: entry.purpleDragonRook.skill
       }
+    };
+  }
+
+  const benefitChoice = getFeatBenefitChoice(entry.feat, entry);
+  if (benefitChoice) {
+    return { ...createEmptyPendingFeatState(), featBenefitChoice: benefitChoice };
+  }
+
+  if (hasFeatSpellcastingChoice(entry.feat)) {
+    return {
+      ...createEmptyPendingFeatState(),
+      featSpellcastingChoice: {
+        feat: entry.feat,
+        ability: getFeatSpellcastingChoiceAbility(entry) ?? "none",
+        cantripId: entry.arcaneUndertaker?.cantripId
+      }
+    };
+  }
+
+  if (entry.feat === FEATS.ECHOING_SOUL) {
+    return {
+      ...createEmptyPendingFeatState(),
+      echoingSoulChoice: entry.echoingSoul ?? { skillProficiencies: [null, null] }
     };
   }
 

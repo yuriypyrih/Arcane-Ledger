@@ -1,3 +1,4 @@
+import { mistWalkReactionId, mistWalkResource, spendMistWalkForReaction } from "../../../../../../pages/CharactersPage/feats/runtime/ravenloftResources";
 import {
   gainPhantomSoulTrinket,
   getPhantomSoulTrinketsMaximum,
@@ -5,6 +6,11 @@ import {
   phantomSoulTrinketReactionId
 } from "../../../../../../pages/CharactersPage/classFeatures/rogue/subclasses/roguePhantomTokens";
 import { createTextHeaderTag } from "../../../../../../pages/CharactersPage/classFeatures/cardUsage";
+import {
+  helpfulPremonitionReactionId,
+  helpfulPremonitionResource,
+  spendHelpfulPremonitionForReaction
+} from "../../../../../../pages/CharactersPage/feats/runtime/arcaneOmens";
 import {
   sentinelAtDeathsDoorId,
   getSentinelUsesRemaining,
@@ -735,6 +741,39 @@ const descriptors: ReactionDescriptor[] = [
   instinctiveCharmReaction,
   harvestUndeadReaction,
   extinguishUndeadReaction,
+  {
+    id: mistWalkReactionId,
+    getResourceWarning: ({ character }) =>
+      mistWalkResource.remaining(character) <= 0 ? "Mist Walk recharges on a Long Rest." : null,
+    getHeaderTags: ({ character }) => [createChargesHeaderTag(
+      mistWalkResource.remaining(character), mistWalkResource.total(character), undefined, mistWalkResource
+    )],
+    apply: spendMistWalkForReaction,
+    skipReactionWhenUnchanged: true
+  },
+  {
+    id: helpfulPremonitionReactionId,
+    footerActionName: helpfulPremonitionResource.label,
+    createRollRequest: () => ({
+      title: helpfulPremonitionResource.label,
+      description: "Add the result to the failed saving throw.",
+      entries: [{ label: "Saving Throw Bonus", formula: "1d4", formulaDisplay: "1d4" }]
+    }),
+    getResourceWarning: ({ character }) =>
+      helpfulPremonitionResource.remaining(character) <= 0
+        ? "No Helpful Premonition uses remaining."
+        : null,
+    getHeaderTags: ({ character }) => [
+      createChargesHeaderTag(
+        helpfulPremonitionResource.remaining(character),
+        helpfulPremonitionResource.total(character),
+        undefined,
+        helpfulPremonitionResource
+      )
+    ],
+    apply: spendHelpfulPremonitionForReaction,
+    skipReactionWhenUnchanged: true
+  },
   {
     id: artificerFlashOfGeniusReactionEntryId,
     getResourceWarning: (context) =>

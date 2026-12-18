@@ -108,6 +108,9 @@ type FeatEditorModalProps = {
   onSavePendingEmeraldEnclaveFledglingChoice: () => void;
   onSavePendingHarperAgentChoice: () => void;
   onSavePendingPurpleDragonRookChoice: () => void;
+  onSavePendingFeatBenefitChoice: () => void;
+  onSavePendingFeatSpellcastingChoice: () => void;
+  onSavePendingEchoingSoulChoice: () => void;
   onSavePendingSpellfireSparkChoice: () => void;
   onSavePendingMusicianChoice: () => void;
   onSavePendingSkilledChoice: () => void;
@@ -210,6 +213,9 @@ function FeatEditorModal({
   onSavePendingEmeraldEnclaveFledglingChoice,
   onSavePendingHarperAgentChoice,
   onSavePendingPurpleDragonRookChoice,
+  onSavePendingFeatBenefitChoice,
+  onSavePendingFeatSpellcastingChoice,
+  onSavePendingEchoingSoulChoice,
   onSavePendingSpellfireSparkChoice,
   onSavePendingMusicianChoice,
   onSavePendingSkilledChoice
@@ -356,6 +362,9 @@ function FeatEditorModal({
                 }
                 onSavePendingHarperAgentChoice={onSavePendingHarperAgentChoice}
                 onSavePendingPurpleDragonRookChoice={onSavePendingPurpleDragonRookChoice}
+                onSavePendingFeatBenefitChoice={onSavePendingFeatBenefitChoice}
+                onSavePendingFeatSpellcastingChoice={onSavePendingFeatSpellcastingChoice}
+                onSavePendingEchoingSoulChoice={onSavePendingEchoingSoulChoice}
                 onSavePendingSpellfireSparkChoice={onSavePendingSpellfireSparkChoice}
                 onSavePendingMusicianChoice={onSavePendingMusicianChoice}
                 onSavePendingSkilledChoice={onSavePendingSkilledChoice}

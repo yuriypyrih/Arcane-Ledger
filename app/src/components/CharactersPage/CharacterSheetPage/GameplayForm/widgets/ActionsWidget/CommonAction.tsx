@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import ActionFooterButtonRow from "./ActionFooterButtonRow";
 import ActionButton from "../../../../../ActionButton";
 import ActionShape from "../../../../../ActionShape";
 import FeatureUsageLabel from "../../../FeatureUsageLabel";
@@ -164,7 +165,7 @@ export function CommonActionFooter({
   onConfirmPath
 }: CommonActionFooterProps) {
   return (
-    <div className={actionStyles.weaponFooterActions}>
+    <ActionFooterButtonRow>
       {actionPaths.map((path) => {
         const actionShape = getActionShapeForEconomyType(path.economyType);
 
@@ -202,6 +203,6 @@ export function CommonActionFooter({
           </ActionButton>
         );
       })}
-    </div>
+    </ActionFooterButtonRow>
   );
 }

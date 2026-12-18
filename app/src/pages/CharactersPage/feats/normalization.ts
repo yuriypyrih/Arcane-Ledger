@@ -1,6 +1,15 @@
 import { getEldritchInvocationEntryById } from "../../../codex/entries";
 import { CLASS_FEATURE, ELDRITCH_INVOCATION, FEATS } from "../../../codex/entries/enums";
 import type {
+  ArcaneArtistState,
+  ArcaneEloquenceChoice,
+  ArcaneInfiltratorState,
+  ArcaneOmensState,
+  ArcaneOverloadState,
+  ArcaneSafeguardState,
+  ArcaneUndertakerState,
+  EchoingSoulChoice,
+  FamiliarFriendState,
   AthleteChoice,
   BlessedWarriorChoice,
   CharacterFeatEntry,
@@ -125,6 +134,18 @@ import {
   normalizeSkilledChoice
 } from "./choices";
 import { normalizeCrafterChoice } from "./crafter";
+import { normalizeEchoingSoulChoice } from "./echoingSoul";
+import { normalizeFeatBenefitFields, type FeatBenefitFields } from "./featBenefitChoices";
+import { normalizeFamiliarFriendState } from "./spellcastingChoices";
+import {
+  normalizeArcaneArtistState,
+  normalizeArcaneEloquenceChoice,
+  normalizeArcaneInfiltratorState,
+  normalizeArcaneOmensState,
+  normalizeArcaneOverloadState,
+  normalizeArcaneSafeguardState,
+  normalizeArcaneUndertakerState
+} from "./arcaneCantripChoices";
 import { featDefinitions } from "./definitions";
 import { normalizeHarperAgentChoice } from "./harperAgent";
 import { normalizePurpleDragonRookChoice } from "./purpleDragonRook";
@@ -618,6 +639,34 @@ export function normalizeCharacterFeats(
         magicInitiate,
         cultOfDragonInitiate,
         emeraldEnclaveFledgling,
+        ...(feat === FEATS.ARCANE_ARTIST
+          ? { arcaneArtist: normalizeArcaneArtistState(record.arcaneArtist) }
+          : {}),
+        ...(feat === FEATS.ARCANE_ELOQUENCE
+          ? { arcaneEloquence: normalizeArcaneEloquenceChoice(record.arcaneEloquence) }
+          : {}),
+        ...(feat === FEATS.ARCANE_INFILTRATOR
+          ? { arcaneInfiltrator: normalizeArcaneInfiltratorState(record.arcaneInfiltrator) }
+          : {}),
+        ...(feat === FEATS.ARCANE_OMENS
+          ? { arcaneOmens: normalizeArcaneOmensState(record.arcaneOmens) }
+          : {}),
+        ...(feat === FEATS.ARCANE_OVERLOAD
+          ? { arcaneOverload: normalizeArcaneOverloadState(record.arcaneOverload) }
+          : {}),
+        ...(feat === FEATS.ARCANE_SAFEGUARD
+          ? { arcaneSafeguard: normalizeArcaneSafeguardState(record.arcaneSafeguard) }
+          : {}),
+        ...(feat === FEATS.ARCANE_UNDERTAKER
+          ? { arcaneUndertaker: normalizeArcaneUndertakerState(record.arcaneUndertaker) }
+          : {}),
+        ...(feat === FEATS.FAMILIAR_FRIEND
+          ? { familiarFriend: normalizeFamiliarFriendState(record.familiarFriend) }
+          : {}),
+        ...normalizeFeatBenefitFields(feat, record),
+        ...(feat === FEATS.ECHOING_SOUL
+          ? { echoingSoul: normalizeEchoingSoulChoice(record.echoingSoul) }
+          : {}),
         crafter,
         boonOfEnergyResistance,
         boonOfFate,
@@ -649,7 +698,7 @@ export function normalizeCharacterFeats(
 export function createCharacterFeatEntry(
   feat: FEATS,
   takenAtLevel: number,
-  options?: {
+  options?: FeatBenefitFields & {
     source?: CharacterFeatSource;
     abilityScoreImprovement?: AbilityScoreImprovementChoice;
     athlete?: AthleteChoice;
@@ -693,6 +742,15 @@ export function createCharacterFeatEntry(
     magicInitiate?: MagicInitiateChoice;
     cultOfDragonInitiate?: CultOfDragonInitiateChoice;
     emeraldEnclaveFledgling?: EmeraldEnclaveFledglingChoice;
+    arcaneArtist?: ArcaneArtistState;
+    arcaneEloquence?: ArcaneEloquenceChoice;
+    arcaneInfiltrator?: ArcaneInfiltratorState;
+    arcaneOmens?: ArcaneOmensState;
+    arcaneOverload?: ArcaneOverloadState;
+    arcaneSafeguard?: ArcaneSafeguardState;
+    arcaneUndertaker?: ArcaneUndertakerState;
+    familiarFriend?: FamiliarFriendState;
+    echoingSoul?: EchoingSoulChoice;
     harperAgent?: HarperAgentChoice;
     purpleDragonRook?: PurpleDragonRookChoice;
     fairyTrickster?: FairyTricksterState;
@@ -769,6 +827,34 @@ export function createCharacterFeatEntry(
       feat === FEATS.CULT_OF_THE_DRAGON_INITIATE ? options?.cultOfDragonInitiate : undefined,
     emeraldEnclaveFledgling:
       feat === FEATS.EMERALD_ENCLAVE_FLEDGLING ? options?.emeraldEnclaveFledgling : undefined,
+    ...(feat === FEATS.ARCANE_ARTIST
+      ? { arcaneArtist: normalizeArcaneArtistState(options?.arcaneArtist) }
+      : {}),
+    ...(feat === FEATS.ARCANE_ELOQUENCE
+      ? { arcaneEloquence: normalizeArcaneEloquenceChoice(options?.arcaneEloquence) }
+      : {}),
+    ...(feat === FEATS.ARCANE_INFILTRATOR
+      ? { arcaneInfiltrator: normalizeArcaneInfiltratorState(options?.arcaneInfiltrator) }
+      : {}),
+    ...(feat === FEATS.ARCANE_OMENS
+      ? { arcaneOmens: normalizeArcaneOmensState(options?.arcaneOmens) }
+      : {}),
+    ...(feat === FEATS.ARCANE_OVERLOAD
+      ? { arcaneOverload: normalizeArcaneOverloadState(options?.arcaneOverload) }
+      : {}),
+    ...(feat === FEATS.ARCANE_SAFEGUARD
+      ? { arcaneSafeguard: normalizeArcaneSafeguardState(options?.arcaneSafeguard) }
+      : {}),
+    ...(feat === FEATS.ARCANE_UNDERTAKER
+      ? { arcaneUndertaker: normalizeArcaneUndertakerState(options?.arcaneUndertaker) }
+      : {}),
+    ...(feat === FEATS.FAMILIAR_FRIEND
+      ? { familiarFriend: normalizeFamiliarFriendState(options?.familiarFriend) }
+      : {}),
+    ...normalizeFeatBenefitFields(feat, options),
+    ...(feat === FEATS.ECHOING_SOUL
+      ? { echoingSoul: normalizeEchoingSoulChoice(options?.echoingSoul) }
+      : {}),
     harperAgent: feat === FEATS.HARPER_AGENT ? options?.harperAgent : undefined,
     purpleDragonRook: feat === FEATS.PURPLE_DRAGON_ROOK ? options?.purpleDragonRook : undefined,
     fairyTrickster: feat === FEATS.FAIRY_TRICKSTER ? options?.fairyTrickster : undefined,

@@ -2,6 +2,12 @@ import { getSpellOptionHeaderTags } from "../../../../pages/CharactersPage/spell
 import { useClericDomainSpellOptions } from "./useClericDomainSpellOptions";
 import { useSplitEnchantmentSpellOption } from "./useSplitEnchantmentSpellOption";
 import { useSplinteredSummonsSpellOption } from "./useSplinteredSummonsSpellOption";
+import { useInspiringMagicSpellOption } from "./useInspiringMagicSpellOption";
+import { usePowerSurgeSpellOption } from "./usePowerSurgeSpellOption";
+import { appendInspiringMagicSpellDescription } from "../../../../pages/CharactersPage/feats/runtime/arcaneArtist";
+import { appendPowerSurgeSpellDescription } from "../../../../pages/CharactersPage/feats/runtime/arcaneOverload";
+import { appendArcaneSafeguardSpellDescriptionForCharacter } from "../../../../pages/CharactersPage/feats/runtime/arcaneSafeguard";
+import { getProficiencyBonus } from "../../../../pages/CharactersPage/proficiencyBonus";
 import {
   useEmpoweredTransmutationSpellOption,
   useTransmuterFreeCastOption
@@ -39,7 +45,7 @@ import {
   type SpellDescriptionEntry,
   type SpellEntry
 } from "../../../../codex/entries";
-import { ENTRY_CATEGORIES, TRACKER } from "../../../../codex/entries/enums";
+import { DURATION, ENTRY_CATEGORIES, SPELL_COMPONENT, TRACKER } from "../../../../codex/entries/enums";
 import type {
   AbilityKey,
   Character,
@@ -103,6 +109,7 @@ import { runWithActionConfirmationToast } from "../actionConfirmationToast";
 import sheetStyles from "../../../../pages/CharactersPage/CharacterSheetPage/CharacterSheetPage.module.css";
 import gameplayActionStyles from "../GameplayForm/widgets/ActionsWidget/GameplayActionDrawer.module.css";
 import d20Icon from "../../../../assets/svg/d20.svg";
+import { useFeatSpellFreeCastOption } from "./useFeatSpellFreeCastOption";
 import styles from "./CharacterSpellDrawer.module.css";
 import actionStyles from "./SpellActionDrawer.module.css";
 
@@ -120,6 +127,7 @@ export type CharacterSpellDrawerActionOptions = {
   useJoltToLife?: boolean;
   useOverchannel?: boolean;
   useMagicInitiate?: boolean;
+  featSpellFreeCastId?: string;
   useGoliathAncestry?: boolean;
   useFeyMagic?: boolean;
   useFiendishLegacy?: boolean;
@@ -248,6 +256,7 @@ type CharacterSpellDrawerProps = {
   freeCastSlotLevel?: number | null;
   freeCastAvailabilityText?: string | null;
   slotFreeUseOption?: CharacterSpellDrawerSlotFreeUseOption | null;
+  enableFeatSpellFreeCasts?: boolean;
   allowRitualCasting?: boolean;
   ritualCastingRequired?: boolean;
   actionAvailabilityText?: string | null;
@@ -358,6 +367,7 @@ function CharacterSpellDrawer({
   freeCastSlotLevel = null,
   freeCastAvailabilityText = null,
   slotFreeUseOption = null,
+  enableFeatSpellFreeCasts = false,
   allowRitualCasting = false,
   ritualCastingRequired = false,
   actionAvailabilityText = null,
@@ -557,6 +567,19 @@ function CharacterSpellDrawer({
     mode === "standard" && actionConsumesSpellSlot
   );
   const transmuterFreeCast = transmuterFreeCastOption?.checked === true;
+  const featFreeCast = useFeatSpellFreeCastOption(
+    character,
+    spell.id,
+    enableFeatSpellFreeCasts && mode === "standard",
+    actionConsumesSpellSlot &&
+      !isRitualCastingSelected &&
+      !ritualCastingRequired &&
+      !phantomOption.selected &&
+      !transmuterFreeCast &&
+      !spiritsOptions.freeCast &&
+      !undeadThrallsFreeCast
+  );
+  const selectedFeatFreeCast = featFreeCast?.option.checked ? featFreeCast : null;
   const allActionOptions: CharacterSpellDrawerActionOption[] = [
     ...phantomOption.options,
     ...clericOptions.options,
@@ -564,6 +587,7 @@ function CharacterSpellDrawer({
     ...actionOptions,
     ...(reanimatorOption ? [reanimatorOption] : []),
     ...spiritsOptions.options,
+    ...(featFreeCast ? [featFreeCast.option] : []),
     ...(undeadThrallsOption ? [undeadThrallsOption] : []),
     ...(transmuterFreeCastOption ? [transmuterFreeCastOption] : [])
   ];
@@ -595,6 +619,7 @@ function CharacterSpellDrawer({
       : (spellSlotsRemaining[normalizedSelectedSpellSlotLevel - 1] ?? 0);
   const onSlotFreeUseSelectedChange = slotFreeUseOption?.onSelectedChange;
   const canCastAtSelectedSlot =
+    selectedFeatFreeCast ||
     transmuterFreeCast ||
     undeadThrallsFreeCast ||
     phantomOption.selected ||
@@ -609,6 +634,7 @@ function CharacterSpellDrawer({
   const shouldShowActionFooter = mode !== "prepare-preview";
   const spendsSpellSlotForOptionalEffects =
     actionConsumesSpellSlot &&
+    !selectedFeatFreeCast &&
     !transmuterFreeCast &&
     !undeadThrallsFreeCast &&
     !selectedSlotIsFreeCast &&
@@ -645,18 +671,28 @@ function CharacterSpellDrawer({
     mode === "standard",
     spendsSpellSlotForOptionalEffects
   );
+  const availableInspiringMagicOption = useInspiringMagicSpellOption(character, spell);
+  const inspiringMagicOption = mode !== "prepare-preview" ? availableInspiringMagicOption : null;
+  const availablePowerSurgeOption = usePowerSurgeSpellOption(character, spell);
+  const powerSurgeOption = mode !== "prepare-preview" ? availablePowerSurgeOption : null;
   const visibleActionOptions = [
     ...allActionOptions,
     ...(necromancerOption ? [necromancerOption] : []),
     ...(empoweredTransmutationOption ? [empoweredTransmutationOption] : []),
     ...(splitEnchantmentOption ? [splitEnchantmentOption] : []),
-    ...(splinteredSummonsOption ? [splinteredSummonsOption] : [])
+    ...(splinteredSummonsOption ? [splinteredSummonsOption] : []),
+    ...(inspiringMagicOption ? [inspiringMagicOption] : []),
+    ...(powerSurgeOption ? [powerSurgeOption] : [])
   ];
-  const visibleHeaderTags = visibleActionOptions.flatMap((option) =>
-    getSpellOptionHeaderTags(character, spell.id, option)
+  const managedActionPaths = shouldShowActionFooter
+    ? actionPaths?.filter(({ usage }) => usage && "charges" in usage && usage.charges.management)
+    : undefined;
+  const visibleHeaderTags = [...visibleActionOptions, ...(managedActionPaths ?? [])].flatMap(
+    (option) => getSpellOptionHeaderTags(character, spell.id, option)
   );
   const shouldShowRitualToggle = ritualCastingAvailable;
   const shouldShowSlotControls =
+    !selectedFeatFreeCast &&
     !transmuterFreeCast &&
     !undeadThrallsFreeCast &&
     !phantomOption.required &&
@@ -705,7 +741,16 @@ function CharacterSpellDrawer({
           : formatCodexLabel(ENTRY_CATEGORIES.SPELLS);
   const closeComponentsTooltip = () => setIsComponentsTooltipOpen(false);
   const closeTrackingKeyword = () => setSelectedTrackingKeyword(null);
-  const spellDuration = getSpellDurationDisplayParts(spell.duration);
+  const spellDuration = getSpellDurationDisplayParts(
+    selectedFeatFreeCast?.withoutConcentration
+      ? spell.duration.filter((part) => part !== DURATION.CONCENTRATION)
+      : spell.duration
+  );
+  const spellComponents = selectedFeatFreeCast?.components === "all"
+    ? []
+    : selectedFeatFreeCast?.components === "material"
+      ? spell.components.filter((component) => component !== SPELL_COMPONENT.M)
+      : spell.components;
   const castingTimeActionShape = getActionShapeForCastingTime(spell.castingTime);
   const footerActionShape =
     actionShape ??
@@ -720,6 +765,7 @@ function CharacterSpellDrawer({
     summonDefinitionWarning ??
     (clericOptions.dispellingRecovery ? null : actionWarning);
   const baseActionOptions = {
+    featSpellFreeCastId: selectedFeatFreeCast?.resource.id,
     castAsRitual: !isQuickRitualSelected && (ritualCastingRequired || isRitualCastingSelected),
     useStarMap: allActionOptions.some((option) => option.id === "star-map" && option.checked),
     usePsionicSorcery: allActionOptions.some(
@@ -769,7 +815,9 @@ function CharacterSpellDrawer({
       ...(necromancerOption?.checked ? [necromancerOption.id] : []),
       ...(empoweredTransmutationOption?.checked ? [empoweredTransmutationOption.id] : []),
       ...(splitEnchantmentOption?.checked ? [splitEnchantmentOption.id] : []),
-      ...(splinteredSummonsOption?.checked ? [splinteredSummonsOption.id] : [])
+      ...(splinteredSummonsOption?.checked ? [splinteredSummonsOption.id] : []),
+      ...(inspiringMagicOption?.checked ? [inspiringMagicOption.id] : []),
+      ...(powerSurgeOption?.checked ? [powerSurgeOption.id] : [])
     ],
     spellImplementationOptions: activeSpellImplementationOptionValues,
     summonCompanions: isSpellSummonDefinitionRequired ? activeSpellSummonDefinitions : []
@@ -852,6 +900,15 @@ function CharacterSpellDrawer({
   const actionContextTexts = [
     actionContextText,
     freeCastContextText,
+    selectedFeatFreeCast
+      ? selectedFeatFreeCast.withoutConcentration
+        ? "Cast without a spell slot, components, or Concentration."
+        : selectedFeatFreeCast.components === "all"
+          ? "Cast without a spell slot or components."
+          : selectedFeatFreeCast.components === "material"
+            ? "Cast without a spell slot or Material components."
+            : "Cast without a spell slot."
+      : null,
     isRogueArcaneTricksterMagicalAmbushActiveForSpell(character, spell)
       ? "Magical Ambush is active"
       : null,
@@ -928,8 +985,13 @@ function CharacterSpellDrawer({
   ]);
 
   const hasBaseDescription = spell.description.length > 0;
+  const spellWithFeatDescription = availablePowerSurgeOption
+    ? appendPowerSurgeSpellDescription(spell)
+    : availableInspiringMagicOption
+      ? appendInspiringMagicSpellDescription(spell)
+      : appendArcaneSafeguardSpellDescriptionForCharacter(character, spell);
   const spellDescriptionSections = orderDescriptionAdditionSections(
-    appendMysticArtsSpellDescription(character, spell).descriptionAdditions ?? []
+    appendMysticArtsSpellDescription(character, spellWithFeatDescription).descriptionAdditions ?? []
   );
   const availabilityText = transmuterFreeCast
     ? `Cast this spell at level ${spellLevel} without expending a spell slot. Recharges on a Long Rest.`
@@ -1086,7 +1148,7 @@ function CharacterSpellDrawer({
                 as="button"
                 className={styles.spellDetailButton}
                 label="Components"
-                content={formatSpellComponents(spell.components, spell.materialSpecified)}
+                content={formatSpellComponents(spellComponents, spell.materialSpecified)}
                 onClick={() => setIsComponentsTooltipOpen(true)}
               />
               <CellContainer
@@ -1117,6 +1179,12 @@ function CharacterSpellDrawer({
                   getSpellDamageDetailForCharacter(character, spell, spellcastingAbilityOverride)
                 }
               />
+              {powerSurgeOption?.checked ? (
+                <CellContainer
+                  label="Power Surge"
+                  content={`+${getProficiencyBonus(character)} to one damage roll`}
+                />
+              ) : null}
             </div>
 
             {hasBaseDescription || spellDescriptionSections.length > 0 ? (

@@ -4,6 +4,11 @@ import {
 } from "../../../../../../pages/CharactersPage/classFeatures/fighter/subclasses/fighterCurvingShot";
 import { consumeArcaneShot } from "../../../../../../pages/CharactersPage/classFeatures/fighter/subclasses/fighterArcaneShot";
 import { applyActionResourceTransition } from "./actionResourceTransition";
+import { cunningDiversionDodgeActionKey, sharpEyeActionKeys } from "../../../../../../pages/CharactersPage/feats/runtime/constants";
+import { payCunningDiversionDodge } from "./commonActionEconomy";
+import { commonHelpActionKey } from "../../../../../../pages/CharactersPage/commonActions";
+import { applyUnderstandingOfDeath } from "../../../../../../pages/CharactersPage/feats/runtime/arcaneUndertaker";
+import { sharpEyeResource } from "../../../../../../pages/CharactersPage/feats/runtime/ravenloftResources";
 import {
   formOfDreadActionKey,
   getFormOfDreadTemporaryHitPointsFormula
@@ -867,7 +872,8 @@ export function useActionsWidgetExecution(context: ActionsWidgetExecutionContext
 
   function activateFeatureAction(
     action: FeatureActionCard,
-    economyTypeOverride: EconomyType | null = null
+    economyTypeOverride: EconomyType | null = null,
+    onNonMagicActionPaid?: (character: Character) => Character
   ) {
     const nextAction =
       economyTypeOverride === null || economyTypeOverride === action.economyType
@@ -911,8 +917,15 @@ export function useActionsWidgetExecution(context: ActionsWidgetExecutionContext
         nextAction.economyType
       );
 
-      if (nextAction.economyType === "action" && nextAction.actionCategory !== "magic") {
-        return consumeNonMagicActionForCharacter(nextCharacterWithFleetStep, nextAction);
+      if (
+        nextAction.actionCategory !== "magic" &&
+        (nextAction.economyType === "action" || onNonMagicActionPaid)
+      ) {
+        return consumeNonMagicActionForCharacter(
+          nextCharacterWithFleetStep,
+          nextAction,
+          onNonMagicActionPaid
+        );
       }
 
       return roundTrackerResource
@@ -948,8 +961,25 @@ export function useActionsWidgetExecution(context: ActionsWidgetExecutionContext
 
   function executeCommonAction(
     action: FeatureActionCard,
-    economyType: EconomyType = action.economyType
+    economyType: EconomyType = action.economyType,
+    { useUnderstandingOfDeath = false, useSharpEye = false } = {}
   ) {
+    if (action.key === cunningDiversionDodgeActionKey && economyType === ECONOMY_TYPE.BONUS_ACTION) {
+      onPersistCharacter((currentCharacter) => {
+        const spentCharacter = payCunningDiversionDodge(currentCharacter, action);
+        if (spentCharacter === currentCharacter) return currentCharacter;
+
+        return grantMonkFleetStepFollowUpIfEligible(
+          activateFeatureActionForCharacter(spentCharacter, action.key),
+          action.key,
+          economyType
+        );
+      });
+      closeActionDrawer();
+      setIsCommonActionsOpen(false);
+      return;
+    }
+
     const isBonusActionDash =
       action.key === "common-action-dash" && economyType === ECONOMY_TYPE.BONUS_ACTION;
 
@@ -1001,7 +1031,13 @@ export function useActionsWidgetExecution(context: ActionsWidgetExecutionContext
       return;
     }
 
-    activateFeatureAction(action, economyType);
+    const onPaid =
+      useUnderstandingOfDeath && action.key === commonHelpActionKey
+        ? applyUnderstandingOfDeath
+        : useSharpEye && sharpEyeActionKeys.includes(action.key)
+          ? sharpEyeResource.spendOne
+          : undefined;
+    activateFeatureAction(action, economyType, onPaid);
     closeActionDrawer();
     setIsCommonActionsOpen(false);
   }
@@ -1857,16 +1893,14 @@ export function useActionsWidgetExecution(context: ActionsWidgetExecutionContext
   }
 
   function getWeaponDamageRollFormula(action: WeaponAction): string {
+    const damageFormula = action.damageFormula.replace(/(\d*d\d+)\s*\(min\s*(\d+)\)/gi, "$1m$2");
     const damageAbilityModifier = action.damageAbilityModifier ?? action.abilityModifier;
     const numericDamageBonusTotal = action.damageBonusEntries.reduce(
       (total, entry) => total + (entry.value ?? 0),
       0
     );
 
-    return appendRollModifier(
-      action.damageFormula,
-      damageAbilityModifier + numericDamageBonusTotal
-    );
+    return appendRollModifier(damageFormula, damageAbilityModifier + numericDamageBonusTotal);
   }
 
   function handleWeaponDamageRoll(action: WeaponAction) {

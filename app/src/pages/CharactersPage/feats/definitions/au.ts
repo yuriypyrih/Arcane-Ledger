@@ -1,7 +1,7 @@
 import { CLASS_FEATURE, FEAT_CATEGORY, FEATS, TRACKER } from "../../../../codex/entries/enums";
 import type { FeatDefinition } from "../types";
 
-// Arcana Unleashed. Only ability-score choices have runtime support.
+// Arcana Unleashed.
 export const auFeatDefinitions: FeatDefinition[] = [
   {
     feat: FEATS.ABJURATION_ADEPT,
@@ -32,7 +32,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 26,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Cantrip.</strong> Learn <spell:Minor Illusion>Minor Illusion</spell>. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat.",
       "<strong>Inspiring Magic.</strong> When you cast an Illusion spell, one ally within 30 feet who can see you may gain Heroic Inspiration. This benefit is usable once per <link:long-rest>Long Rest</link>."
@@ -44,7 +44,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 26,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Cantrip.</strong> Learn <spell:Vicious Mockery>Vicious Mockery</spell>. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat.",
       "<strong>Smooth Talker.</strong> You may add 1d4 to a Charisma check using Deception, Intimidation, or Persuasion."
@@ -56,7 +56,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 26,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Cantrip.</strong> Learn <spell:Friends>Friends</spell>. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat.",
       "<strong>Cunning Diversion.</strong> You may Dodge as a Bonus Action. You have uses equal to your <link:Proficiency Bonus>Proficiency Bonus</link>, all restored by a <link:long-rest>Long Rest</link>."
@@ -68,7 +68,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 27,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Cantrip.</strong> Learn <spell:Guidance>Guidance</spell>. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat.",
       "<strong>Helpful Premonition.</strong> When you or a creature you can see within 30 feet fails a saving throw, a Reaction lets you add 1d4 to that save, possibly making it succeed. Uses equal your <link:Proficiency Bonus>Proficiency Bonus</link>; a <link:long-rest>Long Rest</link> restores all uses."
@@ -80,7 +80,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 27,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Cantrip.</strong> Learn <spell:Fire Bolt>Fire Bolt</spell>. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat.",
       "<strong>Power Surge.</strong> When you cast an Evocation spell and deal damage with it, you may add your <link:Proficiency Bonus>Proficiency Bonus</link> to one of its damage rolls. This benefit is usable once per <link:long-rest>Long Rest</link>."
@@ -92,7 +92,9 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 27,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.SEMI_TRACKED,
+    trackingMessage:
+      "Resistance and its Bonus Action uses are tracked. Resolve Sheltering Aid at the table.",
     description: [
       "<strong>Cantrip.</strong> Learn <spell:Resistance>Resistance</spell>. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat. You may cast this cantrip as a Bonus Action a number of times equal to your <link:Proficiency Bonus>Proficiency Bonus</link>, regaining all uses after a <link:long-rest>Long Rest</link>.",
       "<strong>Sheltering Aid.</strong> When you Help an ally with an ability check, that ally also gains <link:Temporary Hit Points>Temporary Hit Points</link> equal to your <link:Proficiency Bonus>Proficiency Bonus</link>."
@@ -104,7 +106,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 27,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Cantrip.</strong> Learn one Necromancy cantrip from the Cleric or Wizard list. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat.",
       "<strong>Knowledge from the Dead.</strong> You may add 1d4 to Intelligence (History) and Wisdom (Medicine) checks.",
@@ -297,7 +299,9 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 27,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.SEMI_TRACKED,
+    trackingMessage:
+      "Faithful Companion tracks spell preparation and its free cast. Apply Fortified Familiar and Helpful Friend manually.",
     description: [
       "<strong>Faithful Companion.</strong> <spell:Find Familiar>Find Familiar</spell> is always prepared. Choose Intelligence, Wisdom, or Charisma as its spellcasting ability when taking this feat. Once per <link:long-rest>Long Rest</link>, you may cast it without a spell slot or Material components. You may also cast it with your available spell slots.",
       "<strong>Fortified Familiar.</strong> Each time you cast <spell:Find Familiar>Find Familiar</spell>, increase the familiar's current and maximum Hit Points by twice your character level.",
@@ -397,7 +401,7 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 27,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.TRACKED,
     description: [
       "<strong>Otherworldly Resilience.</strong> When taking this feat, choose Necrotic, Psychic, or Radiant damage; you have Resistance to it.",
       "<strong>Portal Step.</strong> Spend 15 feet of movement to teleport up to 15 feet to a visible, unoccupied space. This is usable once per turn, with total uses equal to your <link:Proficiency Bonus>Proficiency Bonus</link>. A <link:long-rest>Long Rest</link> restores all uses."
@@ -485,7 +489,8 @@ export const auFeatDefinitions: FeatDefinition[] = [
     category: FEAT_CATEGORY.ORIGIN,
     source: "AU",
     page: 28,
-    trackingState: TRACKER.NOT_TRACKED,
+    trackingState: TRACKER.SEMI_TRACKED,
+    trackingMessage: "Apply Resilient Anatomy manually.",
     description: [
       "<strong>Lengthened Stride.</strong> Increase your Speed by 5 feet.",
       "<strong>Resilient Anatomy.</strong> You have <link:Advantage>Advantage</link> on saves against forced shape-shifting. When you fail a Constitution save, you may use a Reaction to add 1d4, possibly making it succeed. Uses of this Reaction equal your <link:Proficiency Bonus>Proficiency Bonus</link>; a <link:long-rest>Long Rest</link> restores them all."

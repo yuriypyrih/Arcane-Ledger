@@ -292,6 +292,64 @@ export type EmeraldEnclaveFledglingChoice = {
   spellcastingAbility: "INT" | "WIS" | "CHA";
 };
 
+export type ArcaneCantripSpellcastingAbility = "INT" | "WIS" | "CHA";
+
+export type ArcaneArtistState = {
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  inspiringMagicExpended?: boolean;
+};
+
+export type ArcaneEloquenceChoice = {
+  spellcastingAbility: ArcaneCantripSpellcastingAbility;
+};
+
+export type ArcaneInfiltratorState = {
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  cunningDiversionUsesExpended?: number;
+};
+
+export type ArcaneOmensState = {
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  helpfulPremonitionUsesExpended?: number;
+};
+
+export type ArcaneOverloadState = {
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  powerSurgeExpended?: boolean;
+};
+
+export type ArcaneSafeguardState = {
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  resistanceBonusActionUsesExpended?: number;
+};
+
+export type ArcaneUndertakerState = {
+  cantripId?: string;
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  understandingOfDeathExpended?: boolean;
+};
+
+export type FamiliarFriendState = {
+  spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+  faithfulCompanionExpended?: boolean;
+};
+
+export type PortalJumperState = {
+  damageType?: DAMAGE_TYPE;
+  portalStepUsesExpended?: number;
+};
+
+export type SymbioticBeingChoice = {
+  skill?: SkillName;
+  language?: LANGUAGE_PROFICIENCY;
+};
+
+export type EchoingSoulChoice = {
+  skillProficiencies: [SkillName | null, SkillName | null];
+  skillExpertise?: SkillName;
+  language?: LANGUAGE_PROFICIENCY;
+};
+
 export type SpellfireSparkChoice = {
   spellcastingAbility: "INT" | "WIS" | "CHA";
   spellfireFlameExpended?: number;
@@ -404,6 +462,30 @@ export type CharacterFeatEntry = {
   magicInitiate?: MagicInitiateChoice;
   cultOfDragonInitiate?: CultOfDragonInitiateChoice;
   emeraldEnclaveFledgling?: EmeraldEnclaveFledglingChoice;
+  arcaneArtist?: ArcaneArtistState;
+  arcaneEloquence?: ArcaneEloquenceChoice;
+  arcaneInfiltrator?: ArcaneInfiltratorState;
+  arcaneOmens?: ArcaneOmensState;
+  arcaneOverload?: ArcaneOverloadState;
+  arcaneSafeguard?: ArcaneSafeguardState;
+  arcaneUndertaker?: ArcaneUndertakerState;
+  familiarFriend?: FamiliarFriendState;
+  gatheredWhispers?: {
+    spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+    spiritWhispersExpended?: boolean;
+  };
+  livingShadow?: { spellcastingAbility?: ArcaneCantripSpellcastingAbility };
+  secondSkin?: {
+    spellcastingAbility?: ArcaneCantripSpellcastingAbility;
+    alternateFormExpended?: boolean;
+  };
+  touchOfDeath?: { spellcastingAbility?: ArcaneCantripSpellcastingAbility };
+  watchers?: { borrowedEyesExpendedSpellIds?: string[] };
+  mistWalker?: { mistWalkUsesExpended?: number };
+  portalJumper?: PortalJumperState;
+  sharpEye?: { usesExpended?: number };
+  symbioticBeing?: SymbioticBeingChoice;
+  echoingSoul?: EchoingSoulChoice;
   spellfireSpark?: SpellfireSparkChoice;
   harperAgent?: HarperAgentChoice;
   purpleDragonRook?: PurpleDragonRookChoice;

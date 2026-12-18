@@ -1,4 +1,5 @@
 import { type SpellEntry } from "../../../../codex/entries";
+import { hasFeatSpellcastingChoice } from "../spellcastingChoices";
 import { FEATS } from "../../../../codex/entries/enums";
 import type { AbilityKey } from "../../../../types";
 import type { SpellSourceMap } from "../../classFeatures/types";
@@ -45,6 +46,17 @@ export function getFeatAlwaysPreparedSpellSourceMapForCharacter(
   character: FeatRuntimeCharacter
 ): SpellSourceMap {
   return collectFeatDerivedState(character).alwaysPreparedSpellSourceMap;
+}
+
+export function getOriginFeatSpellcastingChoiceForSpell(
+  character: FeatRuntimeCharacter,
+  spellId: string
+): AbilityKey | null {
+  return (
+    collectFeatDerivedState(character).spellcastingAbilityEntries.find(
+      (entry) => entry.spellId === spellId && hasFeatSpellcastingChoice(entry.sourceId)
+    )?.ability ?? null
+  );
 }
 
 export function getFeatSpellcastingAbilityForCharacter(

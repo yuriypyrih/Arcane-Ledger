@@ -151,6 +151,7 @@ export type CharacterBackgroundChoices = {
   toolProficiencies?: TOOL_PROFICIENCY[];
   toolProficiency?: TOOL_PROFICIENCY;
   equipmentMode?: CharacterBackgroundEquipmentMode;
+  equipmentTool?: TOOL_PROFICIENCY;
 };
 
 export type CharacterSpeciesChoices = {
@@ -406,6 +407,7 @@ export type CharacterRoundTracker = {
     followUpDamagePenaltyPending?: boolean;
   };
   spellExtraAttackUses?: Record<string, number>;
+  portalStepUsedThisTurn?: boolean;
 };
 
 export type CharacterDeathSaves = {
