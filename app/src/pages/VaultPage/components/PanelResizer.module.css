@@ -1,0 +1,26 @@
+.handle {
+  position: relative;
+  z-index: 2;
+  width: 6px;
+  margin: 0 -3px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  background: transparent;
+  transition: background 120ms;
+}
+
+.handle:hover::after,
+.handle:focus-visible::after,
+.handle:active::after {
+  background: var(--theme-accent);
+}
+
+.handle:focus-visible {
+  outline: none;
+}

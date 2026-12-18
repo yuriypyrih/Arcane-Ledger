@@ -1,0 +1,108 @@
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding-right: 0.35rem;
+  border-bottom: 1px solid var(--theme-divider);
+  background: var(--theme-surface-muted);
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  max-width: 14rem;
+  border-right: 1px solid var(--theme-divider);
+  color: var(--theme-text-secondary);
+}
+
+.tab:hover {
+  background: var(--theme-control-subtle);
+}
+
+.tabActive {
+  background: var(--theme-surface-panel);
+  color: var(--theme-text-primary);
+  box-shadow: inset 0 2px 0 var(--theme-accent);
+}
+
+.tabSplit {
+  box-shadow: inset 0 2px 0 var(--theme-text-muted);
+}
+
+.tabDropTarget {
+  box-shadow: inset 2px 0 0 var(--theme-accent);
+}
+
+.tabButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  height: 2rem;
+  padding: 0 0.2rem 0 0.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.tabButton:focus-visible,
+.closeButton:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: -2px;
+}
+
+.tabTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.dot[data-state="dirty"] {
+  background: var(--theme-state-warning);
+}
+
+.dot[data-state="saving"] {
+  background: var(--theme-state-info);
+}
+
+.dot[data-state="problem"] {
+  background: var(--theme-state-danger);
+}
+
+.closeButton {
+  display: inline-flex;
+  padding: 0.25rem;
+  margin-right: 0.2rem;
+  border: 0;
+  border-radius: var(--radius-tiny);
+  background: transparent;
+  color: var(--theme-text-muted);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--theme-control-subtle-hover);
+  color: var(--theme-text-primary);
+}

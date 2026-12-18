@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" role="img" aria-label="A hooded rogue with glowing eyes and a dagger">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16342f"/><stop offset="1" stop-color="#050d0c"/></linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e6fff5" stop-opacity=".9"/><stop offset="1" stop-color="#e6fff5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+  </defs>
+  <rect width="600" height="750" fill="url(#bg)"/>
+  <circle cx="470" cy="150" r="120" fill="url(#moon)"/><circle cx="470" cy="150" r="46" fill="#e6fff5"/>
+  <path d="M0 640 h60 v-110 h50 v80 h40 v-150 h60 v110 h50 v-60 h60 v130 h60 v-90 h50 v160 h40 v-120 h50 v250 H0Z" fill="#071513" opacity=".8"/>
+  <path d="M70 750 C80 560 180 480 300 480 C420 480 520 560 530 750Z" fill="#101f1d"/>
+  <path d="M150 750 C170 600 230 540 300 540 C370 540 430 600 450 750Z" fill="#162a27"/>
+  <path d="M168 420 C170 270 230 205 300 205 C370 205 430 270 432 420 C432 500 380 545 300 545 C220 545 168 500 168 420Z" fill="#0d1a18"/>
+  <path d="M215 410 C215 330 255 285 300 285 C345 285 385 330 385 410 C385 470 350 500 300 500 C250 500 215 470 215 410Z" fill="#050b0a"/>
+  <path d="M232 470 C250 440 350 440 368 470 C350 505 250 505 232 470Z" fill="#1f3a35"/>
+  <g><ellipse cx="262" cy="405" rx="20" ry="9" fill="#7dffd2"/><ellipse cx="338" cy="405" rx="20" ry="9" fill="#7dffd2"/><ellipse cx="262" cy="405" rx="34" ry="18" fill="#7dffd2" opacity=".18"/><ellipse cx="338" cy="405" rx="34" ry="18" fill="#7dffd2" opacity=".18"/><rect x="258" y="398" width="8" height="14" rx="4" fill="#041713"/><rect x="334" y="398" width="8" height="14" rx="4" fill="#041713"/></g>
+  <path d="M236 372 Q262 360 288 374 M312 374 Q338 360 364 372" stroke="#050b0a" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <g transform="translate(410 580) rotate(32)"><path d="M0 0 L16 0 L8 -170Z" fill="#d7e2e0"/><rect x="-10" y="0" width="36" height="12" rx="4" fill="#caa14a"/><rect x="2" y="12" width="12" height="44" rx="5" fill="#3a2a1a"/></g>
+  <rect width="600" height="750" fill="url(#vig)"/>
+  <rect x="10" y="10" width="580" height="730" rx="14" fill="none" stroke="#d9a84e" stroke-width="4" opacity=".7"/>
+</svg>

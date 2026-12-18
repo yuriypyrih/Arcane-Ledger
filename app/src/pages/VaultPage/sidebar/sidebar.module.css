@@ -1,0 +1,38 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.1rem;
+  padding: 0.25rem 0.35rem;
+  border-bottom: 1px solid var(--theme-divider);
+}
+
+.tabLabel {
+  display: none;
+}
+
+.tabs button[aria-selected="true"] .tabLabel {
+  display: inline;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.pageName {
+  margin: 0;
+  padding: 0.45rem 0.7rem 0;
+  overflow: hidden;
+  color: var(--theme-text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
