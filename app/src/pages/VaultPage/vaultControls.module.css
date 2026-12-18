@@ -1,0 +1,202 @@
+/* Small shared controls so the vault keeps one dense, consistent look. */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-tiny);
+  background: transparent;
+  color: var(--theme-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--theme-control-subtle);
+  color: var(--theme-text-primary);
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.iconButton:focus-visible,
+.input:focus-visible,
+.select:focus-visible,
+.textButton:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: -1px;
+}
+
+.iconButtonActive {
+  background: var(--theme-control-subtle);
+  color: var(--theme-accent-strong);
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--theme-border-medium);
+  border-radius: var(--radius-tiny);
+  background: var(--theme-surface-raised);
+  color: var(--theme-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.textButton:hover:not(:disabled) {
+  background: var(--theme-control-subtle-hover);
+}
+
+.textButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.textButtonDanger {
+  border-color: var(--theme-state-danger);
+  color: var(--theme-state-danger);
+}
+
+.input,
+.select,
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--theme-input-border);
+  border-radius: var(--radius-tiny);
+  background: var(--theme-input-background);
+  color: var(--theme-input-text);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--theme-input-placeholder);
+}
+
+.select {
+  cursor: pointer;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--theme-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--theme-text-muted);
+  font-size: 0.78rem;
+}
+
+.empty {
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--theme-text-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.error {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-tiny);
+  background: var(--theme-warning-card-background);
+  color: var(--theme-warning-card-text);
+  font-size: 0.8rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--theme-surface-subtle);
+  color: var(--theme-text-secondary);
+  font-size: 0.74rem;
+}
+
+.chipRemove {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 11rem;
+  padding: 0.25rem;
+  border: 1px solid var(--theme-border-medium);
+  border-radius: var(--radius-compact);
+  background: var(--theme-overlay-surface, var(--theme-surface-panel));
+  box-shadow: var(--theme-overlay-shadow);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-tiny);
+  background: transparent;
+  color: var(--theme-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+  background: var(--theme-control-subtle-hover);
+  outline: none;
+}
+
+.menuItem:disabled {
+  color: var(--theme-text-disabled);
+  cursor: not-allowed;
+}
+
+.menuSeparator {
+  height: 1px;
+  margin: 0.2rem 0;
+  background: var(--theme-divider);
+}

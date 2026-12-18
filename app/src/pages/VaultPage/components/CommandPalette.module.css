@@ -1,0 +1,91 @@
+.backdrop {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: var(--theme-overlay-backdrop);
+}
+
+.dialog {
+  width: min(36rem, calc(100vw - 2rem));
+  overflow: hidden;
+  border: 1px solid var(--theme-border-medium);
+  border-radius: var(--radius-compact);
+  background: var(--theme-overlay-surface, var(--theme-surface-panel));
+  box-shadow: var(--theme-overlay-shadow);
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--theme-divider);
+  background: transparent;
+  color: var(--theme-text-primary);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.list {
+  max-height: min(24rem, 55vh);
+  margin: 0;
+  padding: 0.25rem;
+  overflow: auto;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-tiny);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.item[data-active="true"] {
+  background: var(--theme-control-subtle-hover);
+}
+
+.itemIcon {
+  display: inline-flex;
+  color: var(--theme-text-secondary);
+}
+
+.itemTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemMeta {
+  color: var(--theme-text-muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.kbd {
+  padding: 0 0.35rem;
+  border: 1px solid var(--theme-border-medium);
+  border-radius: 4px;
+  color: var(--theme-text-secondary);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+.empty {
+  padding: 0.7rem;
+  color: var(--theme-text-muted);
+  text-align: center;
+}

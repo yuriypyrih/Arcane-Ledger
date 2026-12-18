@@ -1,0 +1,153 @@
+.tree {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0.2rem 0 2rem;
+}
+
+.rootDrop {
+  background: var(--theme-control-subtle);
+}
+
+.row,
+.inlineRow {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.65rem;
+  padding-right: 0.3rem;
+  color: var(--theme-text-secondary);
+  font-size: 0.82rem;
+  position: relative;
+}
+
+.row {
+  cursor: pointer;
+  user-select: none;
+}
+
+.row:hover {
+  background: var(--theme-control-subtle);
+  color: var(--theme-text-primary);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: -2px;
+}
+
+.rowActive {
+  background: var(--theme-control-subtle-hover);
+  color: var(--theme-text-primary);
+  box-shadow: inset 2px 0 0 var(--theme-accent);
+}
+
+.rowSelectedFolder {
+  color: var(--theme-text-primary);
+  font-weight: 700;
+}
+
+.dragging {
+  opacity: 0.45;
+}
+
+.dropBefore {
+  box-shadow: inset 0 2px 0 var(--theme-accent);
+}
+
+.dropAfter {
+  box-shadow: inset 0 -2px 0 var(--theme-accent);
+}
+
+.dropInto {
+  background: var(--theme-control-subtle-hover);
+  outline: 1px dashed var(--theme-accent);
+  outline-offset: -1px;
+}
+
+.chevronSpace {
+  display: inline-block;
+  width: 13px;
+  flex-shrink: 0;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canonDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--theme-text-muted);
+}
+
+.canonDot[data-canon="rumor"] {
+  background: #d6b14a;
+}
+
+.canonDot[data-canon="speculation"] {
+  background: #4f9ad6;
+}
+
+.canonDot[data-canon="secret"] {
+  background: #d65f5f;
+}
+
+.moreButton {
+  display: none;
+  padding: 0.1rem;
+  border: 0;
+  border-radius: var(--radius-tiny);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.row:hover .moreButton,
+.row:focus-within .moreButton {
+  display: inline-flex;
+}
+
+@media (hover: none) {
+  .moreButton {
+    display: inline-flex;
+  }
+}
+
+.inlineInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--theme-input-focus-border);
+  border-radius: var(--radius-tiny);
+  background: var(--theme-input-background);
+  color: var(--theme-input-text);
+  font: inherit;
+}
+
+.inlineInput:focus {
+  outline: none;
+}
+
+.typeSelect {
+  max-width: 6.5rem;
+  padding: 0.1rem 0.2rem;
+  border: 1px solid var(--theme-input-border);
+  border-radius: var(--radius-tiny);
+  background: var(--theme-input-background);
+  color: var(--theme-input-text);
+  font: inherit;
+  font-size: 0.74rem;
+}
+
+.errorBox {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}

@@ -87,6 +87,10 @@ export type AppConfig = {
   resendApiKey: string;
   resendFromEmail: string;
   resendReplyTo: string;
+  localEmailFilePath: string;
+  googleClientId: string;
+  googleClientSecret: string;
+  googleRedirectUri: string;
   characterAvatarS3Bucket: string;
   characterAvatarS3Region: string;
   characterAvatarS3PublicBaseUrl: string;
@@ -97,6 +101,12 @@ export type AppConfig = {
   sentryDsn: string;
   sentryEnvironment: string;
   sentryRelease: string;
+  vaultAiProvider: string;
+  vaultAiApiKey: string;
+  vaultAiModel: string;
+  vaultAiBaseUrl: string;
+  vaultAiMaxContextPages: number;
+  vaultAiMaxOutputTokens: number;
 };
 
 export function getAppConfig(): AppConfig {
@@ -129,6 +139,10 @@ export function getAppConfig(): AppConfig {
     resendApiKey: process.env.RESEND_API_KEY ?? "",
     resendFromEmail: process.env.RESEND_FROM_EMAIL ?? "",
     resendReplyTo: process.env.RESEND_REPLY_TO ?? "",
+    localEmailFilePath: process.env.LOCAL_EMAIL_FILE_PATH ?? "",
+    googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
+    googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() ?? "",
     characterAvatarS3Bucket: process.env.CHARACTER_AVATAR_S3_BUCKET ?? "",
     characterAvatarS3Region: process.env.CHARACTER_AVATAR_S3_REGION ?? "",
     characterAvatarS3PublicBaseUrl: process.env.CHARACTER_AVATAR_S3_PUBLIC_BASE_URL ?? "",
@@ -138,7 +152,13 @@ export function getAppConfig(): AppConfig {
     characterBackgroundTextureUploadMaxBytes: CHARACTER_IMAGE_UPLOAD_MAX_BYTES,
     sentryDsn: process.env.SENTRY_DSN ?? "",
     sentryEnvironment: process.env.SENTRY_ENVIRONMENT ?? nodeEnv,
-    sentryRelease: process.env.SENTRY_RELEASE ?? ""
+    sentryRelease: process.env.SENTRY_RELEASE ?? "",
+    vaultAiProvider: process.env.VAULT_AI_PROVIDER?.trim().toLowerCase() ?? "",
+    vaultAiApiKey: process.env.VAULT_AI_API_KEY?.trim() ?? "",
+    vaultAiModel: process.env.VAULT_AI_MODEL?.trim() ?? "",
+    vaultAiBaseUrl: process.env.VAULT_AI_BASE_URL?.trim() ?? "",
+    vaultAiMaxContextPages: parseInteger(process.env.VAULT_AI_MAX_CONTEXT_PAGES, 12),
+    vaultAiMaxOutputTokens: parseInteger(process.env.VAULT_AI_MAX_OUTPUT_TOKENS, 2000)
   };
 }
 

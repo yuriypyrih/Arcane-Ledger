@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" role="img" aria-label="A horned dragon with a glowing eye">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1a10"/><stop offset=".6" stop-color="#26080a"/><stop offset="1" stop-color="#0c0304"/></linearGradient>
+    <radialGradient id="fire" cx="50%" cy="85%" r="60%"><stop offset="0" stop-color="#ff8a1f" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="scale" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4322a"/><stop offset="1" stop-color="#5d0f12"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  </defs>
+  <rect width="600" height="750" fill="url(#bg)"/><rect width="600" height="750" fill="url(#fire)"/>
+  <g opacity=".6" fill="#ffb347"><circle cx="90" cy="610" r="4"/><circle cx="140" cy="560" r="3"/><circle cx="500" cy="590" r="4"/><circle cx="455" cy="520" r="3"/><circle cx="330" cy="650" r="3"/></g>
+  <path d="M90 460 C70 330 150 230 240 200 L200 90 L262 160 C290 150 330 150 360 160 L420 90 L390 205 C470 235 535 330 515 460 C505 560 440 640 300 670 C160 640 100 560 90 460Z" fill="url(#scale)"/>
+  <path d="M150 250 C100 190 70 150 90 90 C120 140 160 170 200 190Z" fill="#7d1d1a"/><path d="M450 250 C500 190 530 150 510 90 C480 140 440 170 400 190Z" fill="#7d1d1a"/>
+  <g fill="#7d1d1a" opacity=".7"><circle cx="190" cy="330" r="16"/><circle cx="410" cy="330" r="16"/><circle cx="240" cy="270" r="14"/><circle cx="360" cy="270" r="14"/><circle cx="300" cy="245" r="13"/><circle cx="150" cy="400" r="14"/><circle cx="450" cy="400" r="14"/></g>
+  <path d="M175 345 C205 305 255 312 270 355 C240 372 200 372 175 345Z" fill="#14070a"/><path d="M425 345 C395 305 345 312 330 355 C360 372 400 372 425 345Z" fill="#14070a"/>
+  <ellipse cx="228" cy="344" rx="26" ry="19" fill="#ffd34d"/><ellipse cx="372" cy="344" rx="26" ry="19" fill="#ffd34d"/>
+  <rect x="222" y="326" width="12" height="36" rx="6" fill="#120408"/><rect x="366" y="326" width="12" height="36" rx="6" fill="#120408"/>
+  <path d="M255 450 C275 478 325 478 345 450 C330 470 270 470 255 450Z" fill="#14070a"/><circle cx="268" cy="458" r="9" fill="#14070a"/><circle cx="332" cy="458" r="9" fill="#14070a"/>
+  <path d="M170 540 C220 500 380 500 430 540 C410 630 190 630 170 540Z" fill="#14070a"/>
+  <path d="M190 548 l22 52 22 -48 22 54 22 -52 22 56 22 -56 22 52 22 -54 22 48 22 -52 18 -2" fill="#fff4dc"/>
+  <path d="M240 666 C224 700 244 730 276 724 C262 706 266 686 282 672Z M360 666 C376 700 356 730 324 724 C338 706 334 686 318 672Z" fill="#ff8a1f" opacity=".7"/>
+  <rect width="600" height="750" fill="url(#vig)"/>
+  <rect x="10" y="10" width="580" height="730" rx="14" fill="none" stroke="#d9a84e" stroke-width="4" opacity=".8"/>
+</svg>

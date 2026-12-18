@@ -1,4 +1,4 @@
-import type { CampaignLiveEncounterTrackerRecord } from "./campaigns";
+import type { CampaignLiveEncounterTrackerRecord, CampaignTablePicture } from "./campaigns";
 import type { CharacterSheetCloudDocument } from "./characters";
 import type {
   CharacterAvatarMetadata,
@@ -82,6 +82,8 @@ export type PartyMembershipEnvelope = {
 export type PartyGroupLiveEncounterEnvelope = {
   partyGroupId: string;
   liveEncounterTracker: CampaignLiveEncounterTrackerRecord | null;
+  /** The picture the GM is showing on the table view; absent on turn updates. */
+  tablePicture?: CampaignTablePicture | null;
 };
 
 export type PartyGroupLiveEncounterTurnAction = "start" | "end";
@@ -287,4 +289,14 @@ export function joinPartyGroup(
 
 export function listMyPartyMemberships(options?: ApiRequestOptions) {
   return apiGet<PartyMembershipEnvelope>("/party-groups/my-memberships", options);
+}
+
+export function updatePartyGroupLiveEncounterInitiative(
+  partyGroupId: string,
+  payload: { characterId: string; initiative: number },
+  options?: ApiRequestOptions
+) {
+  return apiPatch<
+    PartyGroupLiveEncounterEnvelope & { initiativeUpdated: boolean; requested: boolean }
+  >(`/party-groups/${partyGroupId}/live-encounter/initiative`, payload, options);
 }
