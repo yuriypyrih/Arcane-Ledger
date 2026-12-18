@@ -1,4 +1,4 @@
-import { CalendarDays, NotebookPen, ScrollText, Settings, Swords, UsersRound } from "lucide-react";
+import { BookMarked, CalendarDays, NotebookPen, ScrollText, Settings, Swords, UsersRound } from "lucide-react";
 import { type KeyboardEvent, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -28,6 +28,7 @@ import CampaignSelectedPartySection from "./CampaignSelectedPartySection";
 import CampaignSessionNotesSection from "./CampaignSessionNotesSection";
 import CampaignSessionsSection from "./CampaignSessionsSection";
 import CampaignSettingsTab from "./CampaignSettingsTab";
+import TablePictureButton from "./TablePictureButton";
 import detailStyles from "./CampaignDetailPage.module.css";
 import { getDmToolsApiErrorMessage } from "./dmToolsApiErrors";
 import styles from "./DmToolsPage.module.css";
@@ -173,6 +174,16 @@ function CampaignDetailPage() {
               {campaign?.name ?? "Campaign"}
             </h2>
           </div>
+          {campaign ? (
+            <ActionButton
+              variant="OUTLINE"
+              fullWidth={false}
+              icon={<BookMarked size={16} aria-hidden="true" />}
+              onClick={() => navigate(`/gm-tools/campaign-manager/${campaignId}/vault`)}
+            >
+              GM Vault
+            </ActionButton>
+          ) : null}
         </div>
 
         {authStatus !== "authenticated" ? (
@@ -227,6 +238,9 @@ function CampaignDetailPage() {
               {activeTab === "play" ? (
                 <>
                   <CampaignEncounterTrackerSection campaign={campaign} />
+                  <div>
+                    <TablePictureButton campaign={campaign} />
+                  </div>
                   {campaign.liveEncounterTracker ? null : (
                     <div>
                       <ActionButton

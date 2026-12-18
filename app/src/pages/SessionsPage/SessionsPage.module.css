@@ -234,6 +234,10 @@
   --pill: #8a6a1f;
 }
 
+.pill[data-kind="attended"] {
+  --pill: #2f7d4f;
+}
+
 .pill[data-kind="hidden"] {
   --pill: var(--theme-text-secondary);
 }

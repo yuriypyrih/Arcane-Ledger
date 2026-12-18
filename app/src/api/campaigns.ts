@@ -186,7 +186,23 @@ export type CampaignRecord = {
   updatedAt: string | null;
 };
 
+/** The picture the GM is showing on the table view right now. */
+export type CampaignTablePicture = {
+  imageUrl: string;
+  caption: string;
+  shownAt: string;
+};
+
+/** A picture the GM saved by link so it can be shown again. */
+export type CampaignTablePictureEntry = {
+  id: string;
+  title: string;
+  imageUrl: string;
+};
+
 export type CampaignDetailRecord = CampaignRecord & {
+  tablePicture: CampaignTablePicture | null;
+  tablePictures: CampaignTablePictureEntry[];
   maxSessionNotes: number;
   visibilitySettings: CampaignVisibilitySettings;
   selectedParty: CampaignSelectedPartySummary | null;
@@ -225,6 +241,8 @@ export type CampaignPatchRecord = Partial<
     | "sessionNoteCount"
     | "preparedEncounters"
     | "preparedEncounterCount"
+    | "tablePicture"
+    | "tablePictures"
     | "updatedAt"
   >
 >;
@@ -490,6 +508,38 @@ export function linkCampaignPreparedEncounterCreatureTypes(
   return apiPost<CampaignPatchEnvelope & { linkedCount: number }>(
     `/campaigns/${campaignId}/prepared-encounters/${preparedEncounterId}/link-creature-types`,
     {},
+    options
+  );
+}
+
+/** Shows a picture (an app picture path or an https link) on the table view. */
+export function showCampaignTablePicture(
+  campaignId: string,
+  picture: { caption?: string; imageUrl: string },
+  options?: ApiRequestOptions
+) {
+  return apiPut<CampaignPatchEnvelope>(`/campaigns/${campaignId}/table-picture`, picture, options);
+}
+
+export function hideCampaignTablePicture(campaignId: string, options?: ApiRequestOptions) {
+  return apiDelete<CampaignPatchEnvelope>(`/campaigns/${campaignId}/table-picture`, options);
+}
+
+export function saveCampaignTablePicture(
+  campaignId: string,
+  picture: { imageUrl: string; title: string },
+  options?: ApiRequestOptions
+) {
+  return apiPost<CampaignPatchEnvelope>(`/campaigns/${campaignId}/table-pictures`, picture, options);
+}
+
+export function removeCampaignTablePicture(
+  campaignId: string,
+  pictureId: string,
+  options?: ApiRequestOptions
+) {
+  return apiDelete<CampaignPatchEnvelope>(
+    `/campaigns/${campaignId}/table-pictures/${pictureId}`,
     options
   );
 }

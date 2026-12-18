@@ -127,9 +127,46 @@ export type CampaignPlayerStatusSession = {
   responses: { userId: string; state: GameSessionAvailabilityState | null }[];
 };
 
+export type CampaignAttendanceSession = {
+  id: string;
+  title: string;
+  status: GameSessionStatus;
+  scheduledAt: string | null;
+  endedAt: string | null;
+  attendedUserIds: string[];
+};
+
+export type CampaignAttendance = {
+  /** Live and ended sessions so far. */
+  heldCount: number;
+  /** Newest first. */
+  recent: CampaignAttendanceSession[];
+  attendedCounts: Record<string, number>;
+};
+
 export function getCampaignPlayerStatus(campaignId: string, options?: ApiRequestOptions) {
-  return apiGet<{ players: CampaignPlayerStatusPlayer[]; sessions: CampaignPlayerStatusSession[] }>(
-    `/game-sessions/campaign-status?campaignId=${encodeURIComponent(campaignId)}`,
+  return apiGet<{
+    attendance: CampaignAttendance;
+    players: CampaignPlayerStatusPlayer[];
+    sessions: CampaignPlayerStatusSession[];
+  }>(`/game-sessions/campaign-status?campaignId=${encodeURIComponent(campaignId)}`, options);
+}
+
+/** A player presses Join on a live session: it is recorded as attended. */
+export function attendGameSession(gameSessionId: string, options?: ApiRequestOptions) {
+  return apiPost<{ attended: boolean }>(`/game-sessions/${gameSessionId}/attend`, {}, options);
+}
+
+/** The GM corrects attendance by hand. */
+export function setGameSessionAttendance(
+  gameSessionId: string,
+  playerUserId: string,
+  attended: boolean,
+  options?: ApiRequestOptions
+) {
+  return apiPut<{ attended: boolean }>(
+    `/game-sessions/${gameSessionId}/attendance`,
+    { attended, userId: playerUserId },
     options
   );
 }

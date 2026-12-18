@@ -1,7 +1,7 @@
 .cardNumberedRow {
   display: grid;
   align-items: stretch;
-  grid-template-columns: 3.1rem minmax(0, 1fr);
+  grid-template-columns: 3.1rem minmax(0, 1fr) auto;
   gap: 0;
   min-width: 0;
 }
@@ -558,23 +558,25 @@ label.portraitControl {
 /* Quick damage under a creature's card in the initiative order. */
 .hpQuickRow {
   display: flex;
-  grid-column: 2;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  padding: 0.3rem 0 0.1rem;
+  grid-column: 3;
+  grid-row: 1;
+  align-items: center;
+  align-self: center;
+  gap: 0.25rem;
+  padding-left: 0.45rem;
 }
 
 .hpQuickButton {
-  min-width: 2.4rem;
-  min-height: 1.7rem;
+  min-width: 2rem;
+  min-height: 1.5rem;
   border: 1px solid rgba(198, 74, 60, 0.55);
   border-radius: 6px;
   background: rgba(150, 40, 32, 0.16);
   color: var(--theme-state-danger);
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  padding: 0 0.4rem;
+  padding: 0 0.3rem;
 }
 
 .hpQuickButton:hover:not(:disabled) {
@@ -634,4 +636,25 @@ label.portraitControl {
 .rerollDeny:focus-visible {
   outline: 2px solid var(--theme-focus-ring);
   outline-offset: 2px;
+}
+
+/* Group mode: a tick box takes the place of the pack button, and a ticked row stands out. */
+.packSelect {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  cursor: pointer;
+}
+
+.packSelect input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--theme-accent);
+  cursor: pointer;
+}
+
+.cardNumberedRow[data-selected] .card {
+  box-shadow: 0 0 0 2px var(--theme-accent);
 }

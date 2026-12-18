@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { listCampaigns } from "../../api/campaigns";
 import {
+  attendGameSession,
   listAllMyGameSessions,
   listGameSessions,
   setGameSessionAvailability,
@@ -57,6 +58,7 @@ function SessionsPage() {
     const asPlayer = listAllMyGameSessions({ suppressFailureToast: true }).then(
       ({ gameSessions }): SessionRow[] =>
         gameSessions.map((session) => ({
+          attendedUserIds: session.attendedUserIds,
           availability: session.availability,
           campaignId: session.campaignId,
           campaignImageUrl: session.campaignImageUrl,
@@ -81,6 +83,7 @@ function SessionsPage() {
             }).catch(() => ({ gameSessions: [] }));
 
             return gameSessions.map((session) => ({
+              attendedUserIds: session.attendedUserIds,
               availability: session.availability,
               campaignId: campaign.id,
               campaignImageUrl: campaign.imageUrl ?? "",
@@ -254,7 +257,14 @@ function SessionsPage() {
                         row={row}
                         isFocused={row.id === focusSessionId}
                         myVote={row.availability.find((entry) => entry.userId === userId)?.state}
-                        onJoin={(target) => navigate(`/characters/${target.characterClientId}`)}
+                        wasAttended={row.attendedUserIds.includes(userId ?? "")}
+                        onJoin={(target) => {
+                          // Best effort: a failure must not keep the player out of the session.
+                          void attendGameSession(target.id, { suppressFailureToast: true }).catch(
+                            () => {}
+                          );
+                          navigate(`/characters/${target.characterClientId}`);
+                        }}
                         onOpenCampaign={(target) =>
                           navigate(`/gm-tools/campaign-manager/${target.campaignId}`)
                         }

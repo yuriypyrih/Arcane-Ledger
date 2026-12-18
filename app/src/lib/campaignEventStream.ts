@@ -6,7 +6,8 @@ export type CampaignEventType =
   | "game-session.ended"
   | "live-encounter.updated"
   | "party-member.updated"
-  | "encounter-creature.updated";
+  | "encounter-creature.updated"
+  | "table-picture.updated";
 
 export type CampaignEventHandler = (
   type: CampaignEventType | "connected",
@@ -20,7 +21,8 @@ const CAMPAIGN_EVENT_TYPES: CampaignEventType[] = [
   "game-session.ended",
   "live-encounter.updated",
   "party-member.updated",
-  "encounter-creature.updated"
+  "encounter-creature.updated",
+  "table-picture.updated"
 ];
 
 const STREAM_RETRY_MS = 10_000;

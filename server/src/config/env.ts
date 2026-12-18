@@ -101,6 +101,12 @@ export type AppConfig = {
   sentryDsn: string;
   sentryEnvironment: string;
   sentryRelease: string;
+  vaultAiProvider: string;
+  vaultAiApiKey: string;
+  vaultAiModel: string;
+  vaultAiBaseUrl: string;
+  vaultAiMaxContextPages: number;
+  vaultAiMaxOutputTokens: number;
 };
 
 export function getAppConfig(): AppConfig {
@@ -146,7 +152,13 @@ export function getAppConfig(): AppConfig {
     characterBackgroundTextureUploadMaxBytes: CHARACTER_IMAGE_UPLOAD_MAX_BYTES,
     sentryDsn: process.env.SENTRY_DSN ?? "",
     sentryEnvironment: process.env.SENTRY_ENVIRONMENT ?? nodeEnv,
-    sentryRelease: process.env.SENTRY_RELEASE ?? ""
+    sentryRelease: process.env.SENTRY_RELEASE ?? "",
+    vaultAiProvider: process.env.VAULT_AI_PROVIDER?.trim().toLowerCase() ?? "",
+    vaultAiApiKey: process.env.VAULT_AI_API_KEY?.trim() ?? "",
+    vaultAiModel: process.env.VAULT_AI_MODEL?.trim() ?? "",
+    vaultAiBaseUrl: process.env.VAULT_AI_BASE_URL?.trim() ?? "",
+    vaultAiMaxContextPages: parseInteger(process.env.VAULT_AI_MAX_CONTEXT_PAGES, 12),
+    vaultAiMaxOutputTokens: parseInteger(process.env.VAULT_AI_MAX_OUTPUT_TOKENS, 2000)
   };
 }
 

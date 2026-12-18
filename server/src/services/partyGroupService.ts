@@ -1,5 +1,6 @@
 import { isCreatedDocumentRetained } from "./dmToolLimits.js";
 import crypto from "node:crypto";
+import { toTablePictureRecord } from "./campaignTablePictureService.js";
 import { Types } from "mongoose";
 import { getAppConfig } from "../config/env.js";
 import { AppError } from "../errors/AppError.js";
@@ -821,11 +822,21 @@ export async function getMemberVisiblePartyGroupLiveEncounter(options: {
     })
     .exec();
 
+  // The picture the GM is showing on the table view, whether or not a fight is running.
+  const pictureCampaign = await Campaign.findOne({
+    selectedPartyId: partyGroupObjectId,
+    "tablePicture.imageUrl": { $exists: true, $ne: "" }
+  })
+    .sort({ "tablePicture.shownAt": -1 })
+    .select({ tablePicture: 1 })
+    .exec();
+
   return {
     partyGroupId: getDocumentId(partyGroup),
     liveEncounterTracker: campaign
       ? await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign)
-      : null
+      : null,
+    tablePicture: toTablePictureRecord(pictureCampaign?.tablePicture)
   };
 }
 

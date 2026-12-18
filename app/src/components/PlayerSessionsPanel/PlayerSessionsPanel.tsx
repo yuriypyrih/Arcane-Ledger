@@ -1,5 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import type { GameSessionAvailabilityState, PlayerGameSessionRecord } from "../../api/gameSessions";
+import {
+  attendGameSession,
+  type GameSessionAvailabilityState,
+  type PlayerGameSessionRecord
+} from "../../api/gameSessions";
 import ActionButton from "../ActionButton";
 import styles from "./PlayerSessionsPanel.module.css";
 
@@ -43,6 +47,8 @@ function PlayerSessionsList({ sessions, userId, onNavigate, onVote }: PlayerSess
                 size="sm"
                 disabled={!session.characterClientId}
                 onClick={() => {
+                  // Attendance is best effort: a failure must not keep the player out of the session.
+                  void attendGameSession(session.id, { suppressFailureToast: true }).catch(() => {});
                   onNavigate?.();
                   navigate(`/characters/${session.characterClientId}`);
                 }}

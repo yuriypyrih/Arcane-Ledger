@@ -210,3 +210,60 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.attendanceScroll {
+  overflow-x: auto;
+}
+
+.attendanceTable {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 0.9rem;
+}
+
+.attendanceTable th,
+.attendanceTable td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--theme-border-subtle);
+  text-align: center;
+}
+
+.attendanceTable th:first-child {
+  text-align: left;
+}
+
+.attendanceSessionName {
+  display: block;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attendanceCell {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.attendanceCell[data-attended] {
+  border-color: #2f7d4f;
+  background: #2f7d4f;
+  color: #fff;
+}
+
+.attendanceCell:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+}
+
+.attendanceTotal {
+  font-weight: 700;
+  white-space: nowrap;
+}

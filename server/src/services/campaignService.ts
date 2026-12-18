@@ -10,6 +10,7 @@ import {
 import { publishCampaignEvent } from "./campaignEventBus.js";
 import { AppError } from "../errors/AppError.js";
 import { normalizeExternalImageUrl } from "./externalImageUrl.js";
+import { toTablePictureLibraryRecords, toTablePictureRecord } from "./campaignTablePictureService.js";
 import {
   Campaign,
   type CampaignDocument,
@@ -468,6 +469,8 @@ async function toCampaignDetailRecord(campaign: CampaignSource) {
       partyGroupId: campaign.selectedPartyId
     }),
     maxPreparedEncounters: CAMPAIGN_MAX_PREPARED_ENCOUNTERS,
+    tablePicture: toTablePictureRecord(campaign.tablePicture),
+    tablePictures: toTablePictureLibraryRecords(campaign.tablePictures),
     sessionNotes: toSessionNoteRecords(campaign.sessionNotes),
     preparedEncounters: (campaign.preparedEncounters ?? []).map(toPreparedEncounterRecord),
     liveEncounterTracker: await toCampaignLiveEncounterTrackerDetailRecord(campaign)

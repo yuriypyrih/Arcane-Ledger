@@ -13,7 +13,17 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy
 } from "@dnd-kit/sortable";
-import { Dices, Skull, Swords, Users } from "lucide-react";
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  Dices,
+  Link2,
+  ListPlus,
+  Skull,
+  Swords,
+  Users
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import ActionButton from "../../components/ActionButton";
 import type {
   CampaignLiveEncounterTrackerCreatureRecord,
@@ -26,15 +36,19 @@ import {
   CampaignLiveEncounterTrackerSortableParticipantCard
 } from "./CampaignLiveEncounterTrackerParticipantCard";
 import DmToolsEditButton from "./DmToolsEditButton";
+import LiveEncounterGroupToolbar from "./LiveEncounterGroupToolbar";
 import {
-  canGroupWithPrevious,
+  addAllCreaturesToInitiative,
+  countGroupableTypes,
   getInitiativeSlotInfo,
-  groupWithPrevious,
+  groupParticipants,
+  groupSameType,
   leaveGroup,
   normalizeInitiativeGroups,
   resolveInitiativeRequest,
   rollCreatureInitiatives,
   setParticipantInitiative,
+  ungroupParticipants,
   type InitiativeSlotInfo
 } from "./liveEncounterInitiative";
 import type { LiveEncounterTrackerListKey } from "./liveEncounterTrackerUtils";
@@ -49,6 +63,24 @@ type CampaignLiveEncounterTrackerBoardProps = {
   tracker: CampaignLiveEncounterTrackerRecord;
 };
 
+const SOURCE_COLLAPSED_KEY = "arcane-ledger.tracker-source-collapsed";
+
+function readSourceCollapsed() {
+  try {
+    return window.localStorage.getItem(SOURCE_COLLAPSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function storeSourceCollapsed(value: boolean) {
+  try {
+    window.localStorage.setItem(SOURCE_COLLAPSED_KEY, String(value));
+  } catch {
+    // The choice then lasts only for this visit.
+  }
+}
+
 type TrackerListProps = {
   activeParticipantId: string | null;
   icon: JSX.Element;
@@ -56,11 +88,14 @@ type TrackerListProps = {
   listKey: LiveEncounterTrackerListKey;
   onInspectParticipant: (participant: CampaignLiveEncounterTrackerParticipantRecord) => void;
   onSelectActiveParticipant: (participantId: string) => void;
-  canGroupParticipant?: (participantId: string) => boolean;
   onDamageCreature?: (creatureId: string, amount: number) => void;
   onResolveInitiativeRequest?: (participantId: string, approve: boolean) => void;
   onChangeInitiative?: (participantId: string, initiative: number | null) => void;
   onToggleGroup?: (participant: CampaignLiveEncounterTrackerParticipantRecord) => void;
+  groupMode?: boolean;
+  groupToolbar?: JSX.Element | null;
+  onToggleSelect?: (participantId: string) => void;
+  selectedIds?: string[];
   slotInfo?: Map<string, InitiativeSlotInfo>;
   onToggleInitiative: (participant: CampaignLiveEncounterTrackerParticipantRecord) => void;
   participants: CampaignLiveEncounterTrackerParticipantRecord[];
@@ -152,19 +187,22 @@ function toggleParticipantInitiativePlacement(
 
 function TrackerList({
   activeParticipantId,
+  groupMode = false,
+  groupToolbar,
   headerAction,
   icon,
   listKey,
   onInspectParticipant,
-  canGroupParticipant,
   onChangeInitiative,
   onDamageCreature,
   onResolveInitiativeRequest,
   onSelectActiveParticipant,
   onToggleGroup,
   onToggleInitiative,
+  onToggleSelect,
   participants,
   readOnly = false,
+  selectedIds = [],
   slotInfo,
   title
 }: TrackerListProps) {
@@ -183,6 +221,7 @@ function TrackerList({
         </h3>
         {headerAction}
       </div>
+      {groupToolbar}
 
       <div
         className={[
@@ -202,17 +241,19 @@ function TrackerList({
                 <CampaignLiveEncounterTrackerSortableParticipantCard
                   key={participant.participantId}
                   activeParticipantId={activeParticipantId}
-                  canGroup={canGroupParticipant?.(participant.participantId)}
+                  groupMode={groupMode}
                   groupPosition={slotInfo?.get(participant.participantId)?.groupPosition}
                   initiativeOrderNumber={
                     slotInfo?.get(participant.participantId)?.slotNumber ?? participantIndex + 1
                   }
                   isActiveSlot={slotInfo?.get(participant.participantId)?.isActive}
+                  isSelected={selectedIds.includes(participant.participantId)}
                   listKey={listKey}
                   onChangeInitiative={onChangeInitiative}
                   onDamageCreature={onDamageCreature}
                   onResolveInitiativeRequest={onResolveInitiativeRequest}
                   onToggleGroup={onToggleGroup}
+                  onToggleSelect={onToggleSelect}
                   onInspect={onInspectParticipant}
                   onSelectActiveParticipant={onSelectActiveParticipant}
                   onToggleInitiative={onToggleInitiative}
@@ -277,6 +318,36 @@ function CampaignLiveEncounterTrackerBoard({
     })
   );
 
+  const [isSourceCollapsed, setIsSourceCollapsed] = useState(readSourceCollapsed);
+  const [isGroupMode, setIsGroupMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  // A creature that left the order (or became unavailable) cannot stay ticked.
+  useEffect(() => {
+    setSelectedIds((current) => {
+      const stillThere = current.filter((id) =>
+        tracker.initiativeOrder.some(
+          (participant) => participant.participantId === id && participant.kind === "creature"
+        )
+      );
+
+      return stillThere.length === current.length ? current : stillThere;
+    });
+  }, [tracker.initiativeOrder]);
+
+  function handleToggleSourceCollapsed() {
+    setIsSourceCollapsed((current) => {
+      storeSourceCollapsed(!current);
+
+      return !current;
+    });
+  }
+
+  function handleToggleGroupMode() {
+    setIsGroupMode((current) => !current);
+    setSelectedIds([]);
+  }
+
   function handleDragEnd(event: DragEndEvent) {
     if (readOnly) {
       return;
@@ -331,12 +402,31 @@ function CampaignLiveEncounterTrackerBoard({
     }
   }
 
-  function handleToggleGroup(participant: CampaignLiveEncounterTrackerParticipantRecord) {
-    onChange(
-      participant.groupId
-        ? leaveGroup(tracker, participant.participantId)
-        : groupWithPrevious(tracker, participant.participantId)
+  function handleLeavePack(participant: CampaignLiveEncounterTrackerParticipantRecord) {
+    onChange(leaveGroup(tracker, participant.participantId));
+  }
+
+  function handleToggleSelect(participantId: string) {
+    setSelectedIds((current) =>
+      current.includes(participantId)
+        ? current.filter((id) => id !== participantId)
+        : [...current, participantId]
     );
+  }
+
+  function handleGroupSelected() {
+    onChange(groupParticipants(tracker, selectedIds));
+    setSelectedIds([]);
+  }
+
+  function handleUngroupSelected() {
+    onChange(ungroupParticipants(tracker, selectedIds));
+    setSelectedIds([]);
+  }
+
+  function handleGroupSameType() {
+    onChange(groupSameType(tracker));
+    setSelectedIds([]);
   }
 
   function handleResolveInitiativeRequest(participantId: string, approve: boolean) {
@@ -348,47 +438,114 @@ function CampaignLiveEncounterTrackerBoard({
   }
 
   const slotInfo = getInitiativeSlotInfo(tracker.initiativeOrder, tracker.activeParticipantId);
-  const hasUnrolledCreatures =
-    tracker.creatures.length > 0 ||
-    tracker.initiativeOrder.some(
-      (participant) => participant.kind === "creature" && participant.initiative == null
-    );
+  // "Roll creatures" only touches creatures already in the order; the ones waiting stay in their list.
+  const hasUnrolledCreatures = tracker.initiativeOrder.some(
+    (participant) => participant.kind === "creature" && participant.initiative == null
+  );
+
+  function handleAddAllCreatures() {
+    onChange(addAllCreaturesToInitiative(tracker));
+  }
 
   function handleRollCreatures() {
     onChange(rollCreatureInitiatives(tracker));
   }
 
   return (
-    <div className={styles.liveTrackerLayout}>
-      <div className={styles.liveTrackerSourceColumn}>
-        <TrackerList
-          activeParticipantId={tracker.activeParticipantId}
-          icon={<Users size={16} aria-hidden="true" />}
-          listKey="partyMembers"
-          onInspectParticipant={onInspectParticipant}
-          onSelectActiveParticipant={handleSelectActiveParticipant}
-          onToggleInitiative={handleToggleInitiative}
-          participants={tracker.partyMembers}
-          readOnly={readOnly}
-          title="Party Members"
-        />
-        <TrackerList
-          activeParticipantId={tracker.activeParticipantId}
-          headerAction={
-            onEditEncounterCreatures ? (
-              <DmToolsEditButton onClick={onEditEncounterCreatures}>Edit</DmToolsEditButton>
-            ) : undefined
-          }
-          icon={<Skull size={16} aria-hidden="true" />}
-          listKey="creatures"
-          onInspectParticipant={onInspectParticipant}
-          onSelectActiveParticipant={handleSelectActiveParticipant}
-          onToggleInitiative={handleToggleInitiative}
-          participants={tracker.creatures}
-          readOnly={readOnly}
-          title="Encounter Creatures"
-        />
-      </div>
+    <div
+      className={[styles.liveTrackerLayout, isSourceCollapsed ? styles.liveTrackerLayoutRail : null]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {isSourceCollapsed ? (
+        <nav className={styles.liveTrackerRail} aria-label="Party and creatures">
+          <button
+            type="button"
+            className={styles.liveTrackerRailButton}
+            aria-label="Show party members and encounter creatures"
+            title="Show party members and encounter creatures"
+            onClick={handleToggleSourceCollapsed}
+          >
+            <ChevronsRight size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={styles.liveTrackerRailButton}
+            aria-label={`Party members, ${tracker.partyMembers.length} waiting. Show the lists`}
+            title={`Party members (${tracker.partyMembers.length} waiting)`}
+            onClick={handleToggleSourceCollapsed}
+          >
+            <Users size={18} aria-hidden="true" />
+            <span className={styles.liveTrackerListCount}>{tracker.partyMembers.length}</span>
+          </button>
+          <button
+            type="button"
+            className={styles.liveTrackerRailButton}
+            aria-label={`Encounter creatures, ${tracker.creatures.length} waiting. Show the lists`}
+            title={`Encounter creatures (${tracker.creatures.length} waiting)`}
+            onClick={handleToggleSourceCollapsed}
+          >
+            <Skull size={18} aria-hidden="true" />
+            <span className={styles.liveTrackerListCount}>{tracker.creatures.length}</span>
+          </button>
+        </nav>
+      ) : (
+        <div className={styles.liveTrackerSourceColumn}>
+          <div className={styles.liveTrackerSourceToolbar}>
+            <ActionButton
+              variant="GHOST"
+              size="xs"
+              fullWidth={false}
+              icon={<ChevronsLeft size={14} aria-hidden="true" />}
+              title="Fold these lists to the side"
+              onClick={handleToggleSourceCollapsed}
+            >
+              Fold to side
+            </ActionButton>
+          </div>
+          <TrackerList
+            activeParticipantId={tracker.activeParticipantId}
+            icon={<Users size={16} aria-hidden="true" />}
+            listKey="partyMembers"
+            onInspectParticipant={onInspectParticipant}
+            onSelectActiveParticipant={handleSelectActiveParticipant}
+            onToggleInitiative={handleToggleInitiative}
+            participants={tracker.partyMembers}
+            readOnly={readOnly}
+            title="Party Members"
+          />
+          <TrackerList
+            activeParticipantId={tracker.activeParticipantId}
+            headerAction={
+              <div className={styles.liveTrackerListHeaderActions}>
+                {readOnly || tracker.creatures.length === 0 ? null : (
+                  <ActionButton
+                    variant="OUTLINE"
+                    size="xs"
+                    fullWidth={false}
+                    icon={<ListPlus size={14} aria-hidden="true" />}
+                    title="Bring every waiting creature into the initiative order"
+                    onClick={handleAddAllCreatures}
+                  >
+                    Add all
+                  </ActionButton>
+                )}
+                {onEditEncounterCreatures ? (
+                  <DmToolsEditButton onClick={onEditEncounterCreatures}>Edit</DmToolsEditButton>
+                ) : null}
+              </div>
+            }
+            icon={<Skull size={16} aria-hidden="true" />}
+            listKey="creatures"
+            onInspectParticipant={onInspectParticipant}
+            onSelectActiveParticipant={handleSelectActiveParticipant}
+            onToggleInitiative={handleToggleInitiative}
+            participants={tracker.creatures}
+            readOnly={readOnly}
+            title="Encounter Creatures"
+          />
+        </div>
+      )}
       {readOnly ? (
         <TrackerList
           activeParticipantId={tracker.activeParticipantId}
@@ -406,24 +563,58 @@ function CampaignLiveEncounterTrackerBoard({
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <TrackerList
             activeParticipantId={tracker.activeParticipantId}
+            groupMode={isGroupMode}
+            groupToolbar={
+              isGroupMode ? (
+                <LiveEncounterGroupToolbar
+                  groupableTypeCount={countGroupableTypes(tracker)}
+                  selectedCount={selectedIds.length}
+                  selectionHasPack={tracker.initiativeOrder.some(
+                    (participant) =>
+                      Boolean(participant.groupId) &&
+                      selectedIds.includes(participant.participantId)
+                  )}
+                  onClear={() => setSelectedIds([])}
+                  onGroup={handleGroupSelected}
+                  onGroupSameType={handleGroupSameType}
+                  onUngroup={handleUngroupSelected}
+                />
+              ) : null
+            }
             headerAction={
-              <ActionButton
-                icon={<Dices size={16} aria-hidden="true" />}
-                fullWidth={false}
-                size="sm"
-                disabled={!hasUnrolledCreatures}
-                onClick={handleRollCreatures}
-              >
-                Roll creatures
-              </ActionButton>
+              <div className={styles.liveTrackerListHeaderActions}>
+                <ActionButton
+                  role="switch"
+                  aria-checked={isGroupMode}
+                  variant={isGroupMode ? "FILL" : "OUTLINE"}
+                  icon={<Link2 size={14} aria-hidden="true" />}
+                  fullWidth={false}
+                  size="xs"
+                  title="Pick creatures to share one turn"
+                  onClick={handleToggleGroupMode}
+                >
+                  {isGroupMode ? "Done grouping" : "Group"}
+                </ActionButton>
+                <ActionButton
+                  icon={<Dices size={14} aria-hidden="true" />}
+                  fullWidth={false}
+                  size="xs"
+                  disabled={!hasUnrolledCreatures}
+                  title="Roll initiative for the creatures in the order that have no value yet"
+                  onClick={handleRollCreatures}
+                >
+                  Roll creatures
+                </ActionButton>
+              </div>
             }
             icon={<Swords size={16} aria-hidden="true" />}
-            canGroupParticipant={(participantId) => canGroupWithPrevious(tracker, participantId)}
             listKey="initiativeOrder"
             onChangeInitiative={handleChangeInitiative}
             onDamageCreature={onDamageCreature}
             onResolveInitiativeRequest={handleResolveInitiativeRequest}
-            onToggleGroup={handleToggleGroup}
+            onToggleGroup={handleLeavePack}
+            onToggleSelect={handleToggleSelect}
+            selectedIds={selectedIds}
             slotInfo={slotInfo}
             onInspectParticipant={onInspectParticipant}
             onSelectActiveParticipant={handleSelectActiveParticipant}

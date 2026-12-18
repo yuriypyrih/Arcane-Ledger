@@ -1,4 +1,4 @@
-import type { CampaignLiveEncounterTrackerRecord } from "./campaigns";
+import type { CampaignLiveEncounterTrackerRecord, CampaignTablePicture } from "./campaigns";
 import type { CharacterSheetCloudDocument } from "./characters";
 import type {
   CharacterAvatarMetadata,
@@ -82,6 +82,8 @@ export type PartyMembershipEnvelope = {
 export type PartyGroupLiveEncounterEnvelope = {
   partyGroupId: string;
   liveEncounterTracker: CampaignLiveEncounterTrackerRecord | null;
+  /** The picture the GM is showing on the table view; absent on turn updates. */
+  tablePicture?: CampaignTablePicture | null;
 };
 
 export type PartyGroupLiveEncounterTurnAction = "start" | "end";

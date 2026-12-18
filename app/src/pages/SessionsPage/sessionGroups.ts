@@ -6,6 +6,7 @@ import type {
 
 /** One line on the Sessions page, whether the user plays in the campaign or runs it. */
 export type SessionRow = {
+  attendedUserIds: string[];
   availability: { state: GameSessionAvailabilityState; userId: string }[];
   campaignId: string;
   campaignImageUrl: string;

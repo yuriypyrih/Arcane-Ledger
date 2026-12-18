@@ -19,7 +19,9 @@ import {
   getPreviousGameSessionLog,
   listGameSessionsForPlayer,
   listPendingGameSessionLogs,
+  recordGameSessionAttendance,
   proposeGameSessionReschedule,
+  setGameSessionAttendance,
   setGameSessionAvailability,
   setGameSessionHidden,
   startOwnedGameSession,
@@ -281,3 +283,24 @@ export const dismissSessionLogReminder = asyncHandler(
     response.json(await dismissGameSessionLogReminder(getSessionOptions(request, response)));
   }
 );
+
+export const attendSession = asyncHandler(async (request: Request, response: Locals) => {
+  response.json(
+    await recordGameSessionAttendance({
+      gameSessionId: request.params.gameSessionId ?? "",
+      userId: response.locals.authUser._id
+    })
+  );
+});
+
+export const setSessionAttendance = asyncHandler(async (request: Request, response: Locals) => {
+  const body = getBody(request);
+
+  response.json(
+    await setGameSessionAttendance({
+      ...getSessionOptions(request, response),
+      attended: body.attended,
+      playerUserId: body.userId
+    })
+  );
+});

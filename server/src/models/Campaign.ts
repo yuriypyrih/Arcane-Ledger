@@ -91,6 +91,18 @@ export type CampaignLiveEncounterTrackerRecord = {
   updatedAt?: Date;
 };
 
+export type CampaignTablePictureRecord = {
+  imageUrl: string;
+  caption: string;
+  shownAt: Date;
+};
+
+export type CampaignTablePictureEntryRecord = {
+  id: string;
+  title: string;
+  imageUrl: string;
+};
+
 export type CampaignRecord = {
   name: string;
   /** Optional https link to a picture the GM picked for the campaign. */
@@ -99,6 +111,10 @@ export type CampaignRecord = {
   sessionNotes: CampaignSessionNoteRecord[];
   visibilitySettings: CampaignVisibilitySettingsRecord;
   selectedPartyId?: Types.ObjectId | null;
+  /** The picture the GM is showing on the table view right now, if any. */
+  tablePicture?: CampaignTablePictureRecord | null;
+  /** Pictures the GM saved by link, ready to show again. */
+  tablePictures?: CampaignTablePictureEntryRecord[];
   preparedEncounters: CampaignPreparedEncounterRecord[];
   liveEncounterTracker?: CampaignLiveEncounterTrackerRecord | null;
   createdAt?: Date;
@@ -412,6 +428,24 @@ const campaignLiveEncounterTrackerSchema = new Schema<CampaignLiveEncounterTrack
   }
 );
 
+const campaignTablePictureSchema = new Schema<CampaignTablePictureRecord>(
+  {
+    imageUrl: { type: String, required: true, trim: true, maxlength: 500 },
+    caption: { type: String, default: "", trim: true, maxlength: 120 },
+    shownAt: { type: Date, required: true }
+  },
+  { _id: false }
+);
+
+const campaignTablePictureEntrySchema = new Schema<CampaignTablePictureEntryRecord>(
+  {
+    id: { type: String, required: true },
+    title: { type: String, required: true, trim: true, minlength: 1, maxlength: 80 },
+    imageUrl: { type: String, required: true, trim: true, maxlength: 500 }
+  },
+  { _id: false }
+);
+
 const campaignSchema = new Schema<CampaignRecord>(
   {
     name: {
@@ -446,6 +480,14 @@ const campaignSchema = new Schema<CampaignRecord>(
       type: Schema.Types.ObjectId,
       ref: "PartyGroup",
       default: null
+    },
+    tablePicture: {
+      type: campaignTablePictureSchema,
+      default: null
+    },
+    tablePictures: {
+      type: [campaignTablePictureEntrySchema],
+      default: []
     },
     preparedEncounters: {
       type: [campaignPreparedEncounterSchema],

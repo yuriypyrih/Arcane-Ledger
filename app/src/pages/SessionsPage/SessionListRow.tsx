@@ -20,6 +20,8 @@ type SessionListRowProps = {
   /** True for the session an email or notification linked to. */
   isFocused?: boolean;
   myVote: GameSessionAvailabilityState | undefined;
+  /** True when the signed-in player is recorded as having attended this session. */
+  wasAttended?: boolean;
   row: SessionRow;
   onJoin: (row: SessionRow) => void;
   onOpenCampaign: (row: SessionRow) => void;
@@ -48,6 +50,7 @@ function getStatusLabel(row: SessionRow) {
 function SessionListRow({
   isFocused = false,
   myVote,
+  wasAttended = false,
   row,
   onJoin,
   onOpenCampaign,
@@ -82,6 +85,11 @@ function SessionListRow({
           <span className={styles.pill} data-kind={row.role}>
             {row.role === "gm" ? "GM" : "Player"}
           </span>
+          {wasAttended && row.role === "player" ? (
+            <span className={styles.pill} data-kind="attended">
+              Attended
+            </span>
+          ) : null}
           {row.hidden ? (
             <span className={styles.pill} data-kind="hidden">
               Hidden

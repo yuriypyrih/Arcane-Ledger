@@ -25,6 +25,7 @@ const GAME_SESSION_RECAP_MAX_LENGTH = 20000;
 const GAME_SESSION_PROPOSAL_MESSAGE_MAX_LENGTH = 500;
 /** Proposals email the whole party, so a GM may send one per session this often. */
 const GAME_SESSION_PROPOSAL_COOLDOWN_MS = 60_000;
+const ATTENDANCE_RECENT_LIMIT = 8;
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -760,8 +761,32 @@ export async function getCampaignPlayerStatus(options: {
   const sessions = await GameSession.find({ campaignId, status: { $in: ["planned", "live"] } })
     .sort({ scheduledAt: 1, createdAt: 1 })
     .exec();
+  // Live and ended sessions count for attendance; the newest few are listed, all of them are tallied.
+  const heldSessions = await GameSession.find({ campaignId, status: { $in: ["live", "ended"] } })
+    .sort({ endedAt: -1, startedAt: -1, scheduledAt: -1 })
+    .select({ title: 1, status: 1, scheduledAt: 1, endedAt: 1, attendedUserIds: 1 })
+    .exec();
 
   return {
+    attendance: {
+      heldCount: heldSessions.length,
+      recent: heldSessions.slice(0, ATTENDANCE_RECENT_LIMIT).map((session) => ({
+        id: session.id as string,
+        title: session.title,
+        status: session.status,
+        scheduledAt: toIsoTimestamp(session.scheduledAt),
+        endedAt: toIsoTimestamp(session.endedAt),
+        attendedUserIds: session.attendedUserIds.map((id) => id.toString())
+      })),
+      attendedCounts: Object.fromEntries(
+        users.map((user) => [
+          user.id as string,
+          heldSessions.filter((session) =>
+            session.attendedUserIds.some((id) => id.equals(user._id))
+          ).length
+        ])
+      )
+    },
     players: users.map((user) => ({
       userId: user.id as string,
       nickname: user.nickname,
@@ -833,4 +858,78 @@ export async function dismissGameSessionLogReminder(options: {
   }
 
   return { dismissed: true };
+}
+
+/** A player who joins a live session is recorded as attending it. Safe to repeat. */
+export async function recordGameSessionAttendance(options: {
+  gameSessionId: string;
+  userId: Types.ObjectId;
+}) {
+  const { role, session } = await findSessionForMember(options);
+
+  if (role !== "player") {
+    throw new AppError("Only players join a session.", 403, "GAME_SESSION_FORBIDDEN");
+  }
+
+  if (session.status !== "live") {
+    throw new AppError(
+      "Attendance is recorded while the session is live.",
+      409,
+      "GAME_SESSION_INVALID_STATE",
+      { status: session.status }
+    );
+  }
+
+  await GameSession.updateOne(
+    { _id: session._id },
+    { $addToSet: { attendedUserIds: options.userId } }
+  ).exec();
+  publishSessionEvent("game-session.updated", session);
+
+  return { attended: true };
+}
+
+/** The GM marks a player as having attended (or not) a live or ended session, to fix what Join recorded. */
+export async function setGameSessionAttendance(options: {
+  attended: unknown;
+  gameSessionId: string;
+  ownerId: Types.ObjectId;
+  playerUserId: unknown;
+}) {
+  if (typeof options.attended !== "boolean") {
+    throw new AppError("Attended must be true or false.", 400, "INVALID_GAME_SESSION_INPUT", {
+      field: "attended"
+    });
+  }
+
+  if (typeof options.playerUserId !== "string" || !Types.ObjectId.isValid(options.playerUserId)) {
+    throw new AppError("Player is invalid.", 400, "INVALID_GAME_SESSION_INPUT", {
+      field: "userId"
+    });
+  }
+
+  const session = await findOwnedSession(options);
+
+  assertStatus(session, ["live", "ended"], "marked for attendance");
+
+  const campaign = await Campaign.findById(session.campaignId)
+    .select({ ownerId: 1, selectedPartyId: 1 })
+    .exec();
+  const playerIds = campaign ? await getCampaignPlayerUserIds(campaign) : [];
+  const playerId = new Types.ObjectId(options.playerUserId);
+
+  // Only the campaign's players can be marked, never an arbitrary account.
+  if (!playerIds.some((id) => id.equals(playerId))) {
+    throw new AppError("That player is not in this campaign.", 404, "PLAYER_NOT_FOUND");
+  }
+
+  await GameSession.updateOne(
+    { _id: session._id },
+    options.attended
+      ? { $addToSet: { attendedUserIds: playerId } }
+      : { $pull: { attendedUserIds: playerId } }
+  ).exec();
+  publishSessionEvent("game-session.updated", session);
+
+  return { attended: options.attended };
 }

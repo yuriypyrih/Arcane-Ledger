@@ -14,12 +14,14 @@ import { itemRoutes } from "./itemRoutes.js";
 import { monsterRoutes } from "./monsterRoutes.js";
 import { partyGroupRoutes } from "./partyGroupRoutes.js";
 import { supportRoutes } from "./supportRoutes.js";
+import { vaultRoutes } from "./vaultRoutes.js";
 
 const apiRouter = Router();
 
 apiRouter.use("/administration", administrationRoutes);
 apiRouter.use("/analytics", analyticsRoutes);
 apiRouter.use("/auth", authRoutes);
+apiRouter.use("/campaigns/:campaignId/vault", vaultRoutes);
 apiRouter.use("/campaigns", campaignRoutes);
 apiRouter.use("/characters", characterRoutes);
 apiRouter.use("/custom-bestiary", customBestiaryRoutes);

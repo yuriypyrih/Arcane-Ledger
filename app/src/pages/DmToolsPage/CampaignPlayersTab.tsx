@@ -11,7 +11,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getCampaignPlayerStatus,
+  setGameSessionAttendance,
   withdrawGameSessionReschedule,
+  type CampaignAttendance,
   type CampaignPlayerStatusPlayer,
   type CampaignPlayerStatusSession,
   type GameSessionAvailabilityState
@@ -76,6 +78,7 @@ function PlayerAvatar({ player }: { player: CampaignPlayerStatusPlayer }) {
 function CampaignPlayersTab({ campaignId, hasParty }: CampaignPlayersTabProps) {
   const [players, setPlayers] = useState<CampaignPlayerStatusPlayer[]>([]);
   const [sessions, setSessions] = useState<CampaignPlayerStatusSession[]>([]);
+  const [attendance, setAttendance] = useState<CampaignAttendance | null>(null);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [proposing, setProposing] = useState<CampaignPlayerStatusSession | null>(null);
@@ -93,6 +96,7 @@ function CampaignPlayersTab({ campaignId, hasParty }: CampaignPlayersTabProps) {
 
         setPlayers(status.players);
         setSessions(status.sessions);
+        setAttendance(status.attendance);
         setError(null);
         setHasLoaded(true);
       })
@@ -129,6 +133,15 @@ function CampaignPlayersTab({ campaignId, hasParty }: CampaignPlayersTabProps) {
       setError(getDmToolsApiErrorMessage(withdrawError, "Unable to withdraw the proposal."));
     } finally {
       setBusySessionId(null);
+    }
+  }
+
+  async function handleToggleAttendance(sessionId: string, userId: string, attended: boolean) {
+    try {
+      await setGameSessionAttendance(sessionId, userId, attended, { suppressFailureToast: true });
+      refresh();
+    } catch (attendanceError) {
+      setError(getDmToolsApiErrorMessage(attendanceError, "Unable to change attendance."));
     }
   }
 
@@ -271,6 +284,63 @@ function CampaignPlayersTab({ campaignId, hasParty }: CampaignPlayersTabProps) {
           </ul>
         )}
       </section>
+
+      {attendance && attendance.recent.length > 0 ? (
+        <section aria-labelledby="campaign-attendance-heading" className={styles.section}>
+          <h3 id="campaign-attendance-heading" className={styles.heading}>
+            Attendance
+          </h3>
+          <p className={styles.muted}>
+            Recorded when a player presses Join on a live session. Click a box to correct it by
+            hand. Showing the last {attendance.recent.length} of {attendance.heldCount} held.
+          </p>
+          <div className={styles.attendanceScroll}>
+            <table className={styles.attendanceTable}>
+              <thead>
+                <tr>
+                  <th scope="col">Player</th>
+                  {attendance.recent.map((session) => (
+                    <th key={session.id} scope="col" title={session.title}>
+                      <span className={styles.attendanceSessionName}>{session.title}</span>
+                    </th>
+                  ))}
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {players.map((player) => (
+                  <tr key={player.userId}>
+                    <th scope="row">{player.nickname}</th>
+                    {attendance.recent.map((session) => {
+                      const attended = session.attendedUserIds.includes(player.userId);
+
+                      return (
+                        <td key={session.id}>
+                          <button
+                            type="button"
+                            className={styles.attendanceCell}
+                            data-attended={attended || undefined}
+                            aria-pressed={attended}
+                            aria-label={`${player.nickname} ${attended ? "attended" : "did not attend"} ${session.title}`}
+                            onClick={() =>
+                              void handleToggleAttendance(session.id, player.userId, !attended)
+                            }
+                          >
+                            {attended ? <Check size={14} aria-hidden="true" /> : null}
+                          </button>
+                        </td>
+                      );
+                    })}
+                    <td className={styles.attendanceTotal}>
+                      {attendance.attendedCounts[player.userId] ?? 0} of {attendance.heldCount}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       {proposing ? (
         <ProposeRescheduleModal

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  attendSession,
   cancelGameSession,
   createGameSession,
   endGameSession,
@@ -12,6 +13,7 @@ import {
   listMyUpcomingGameSessions,
   proposeSessionReschedule,
   setAvailability,
+  setSessionAttendance,
   setSessionHidden,
   startGameSession,
   streamCampaignEvents,
@@ -33,6 +35,8 @@ gameSessionRoutes.patch("/:gameSessionId", requireAuth, updateGameSession);
 gameSessionRoutes.post("/:gameSessionId/cancel", requireAuth, cancelGameSession);
 gameSessionRoutes.put("/:gameSessionId/availability", requireAuth, setAvailability);
 gameSessionRoutes.put("/:gameSessionId/hidden", requireAuth, setSessionHidden);
+gameSessionRoutes.post("/:gameSessionId/attend", requireAuth, attendSession);
+gameSessionRoutes.put("/:gameSessionId/attendance", requireAuth, setSessionAttendance);
 gameSessionRoutes.post(
   "/:gameSessionId/dismiss-log-reminder",
   requireAuth,

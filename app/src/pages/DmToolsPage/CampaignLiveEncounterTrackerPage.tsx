@@ -46,6 +46,7 @@ import { useCampaignEvents } from "../../lib/useCampaignEvents";
 import CampaignLiveEncounterTrackerBoard from "./CampaignLiveEncounterTrackerBoard";
 import CampaignLiveEncounterTrackerInspectionDrawer from "./CampaignLiveEncounterTrackerInspectionDrawer";
 import CampaignLiveEncounterRoundTracker from "./CampaignLiveEncounterRoundTracker";
+import TablePictureButton from "./TablePictureButton";
 import LiveEncounterGuideButton from "./LiveEncounterGuideButton";
 import LiveEncounterGuideModal from "./LiveEncounterGuideModal";
 import DmToolsBackButton from "./DmToolsBackButton";
@@ -707,7 +708,8 @@ function CampaignLiveEncounterTrackerPage() {
               actionType="INFO"
               variant="OUTLINE"
               fullWidth={false}
-              icon={<ExternalLink size={16} aria-hidden="true" />}
+              size="xs"
+              icon={<ExternalLink size={14} aria-hidden="true" />}
               onClick={() => openLiveEncounterTrackerWindow(trackerHref)}
             >
               Pop out
@@ -716,24 +718,27 @@ function CampaignLiveEncounterTrackerPage() {
               actionType="INFO"
               variant="OUTLINE"
               fullWidth={false}
+              size="xs"
               disabled={!campaign?.selectedPartyId}
-              icon={<Tv size={16} aria-hidden="true" />}
+              icon={<Tv size={14} aria-hidden="true" />}
               onClick={() => openTableDisplayWindow(tableDisplayHref)}
             >
               Table view
             </ActionButton>
+            {campaign ? <TablePictureButton campaign={campaign} size="xs" /> : null}
             <ActionButton
               role="switch"
               aria-checked={isGmViewEnabled}
               actionType="INFO"
               variant="OUTLINE"
               fullWidth={false}
+              size="xs"
               disabled={!isTrackerValid}
               icon={
                 isGmViewEnabled ? (
-                  <Eye size={16} aria-hidden="true" />
+                  <Eye size={14} aria-hidden="true" />
                 ) : (
-                  <EyeOff size={16} aria-hidden="true" />
+                  <EyeOff size={14} aria-hidden="true" />
                 )
               }
               trailingBadge={<PlayerVisibilitySwitchVisual checked={isGmViewEnabled} />}
@@ -745,8 +750,9 @@ function CampaignLiveEncounterTrackerPage() {
               actionType="WARNING"
               variant="OUTLINE"
               fullWidth={false}
+              size="xs"
               disabled={!isTrackerValid || !isGmViewEnabled || isResetting}
-              icon={<RotateCcw size={16} aria-hidden="true" />}
+              icon={<RotateCcw size={14} aria-hidden="true" />}
               title="Bring everyone back and clear initiative and the round"
               onClick={() => setPendingReset("soft")}
             >
@@ -756,8 +762,9 @@ function CampaignLiveEncounterTrackerPage() {
               actionType="ERROR"
               variant="OUTLINE"
               fullWidth={false}
+              size="xs"
               disabled={!isTrackerValid || !isGmViewEnabled || isResetting}
-              icon={<HeartPulse size={16} aria-hidden="true" />}
+              icon={<HeartPulse size={14} aria-hidden="true" />}
               title="Reset, and heal every monster to full. Player hit points are not touched"
               onClick={() => setPendingReset("hard")}
             >
@@ -766,12 +773,16 @@ function CampaignLiveEncounterTrackerPage() {
             <ActionButton
               actionType={isTrackerRefreshCoolingDown ? "SUCCESS" : "INFO"}
               variant="FILL"
+              iconOnly
+              aria-label={isTrackerRefreshCoolingDown ? "Refreshed" : "Refresh the tracker"}
+              title={isTrackerRefreshCoolingDown ? "Refreshed" : "Refresh the tracker"}
               fullWidth={false}
+              size="xs"
               icon={
                 isTrackerRefreshCoolingDown ? (
-                  <CircleCheck size={16} aria-hidden="true" />
+                  <CircleCheck size={14} aria-hidden="true" />
                 ) : (
-                  <RefreshCw size={16} aria-hidden="true" />
+                  <RefreshCw size={14} aria-hidden="true" />
                 )
               }
               loading={isRefreshingTracker}

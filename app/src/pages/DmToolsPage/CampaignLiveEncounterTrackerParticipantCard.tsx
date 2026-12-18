@@ -6,7 +6,6 @@ import {
   Check,
   ChessRook,
   GripVertical,
-  Link2,
   Shield,
   Undo2,
   Unlink,
@@ -45,9 +44,12 @@ type CampaignLiveEncounterTrackerParticipantCardProps = {
   listKey: LiveEncounterTrackerListKey;
   onInspect: (participant: CampaignLiveEncounterTrackerParticipantRecord) => void;
   onSelectActiveParticipant?: (participantId: string) => void;
-  canGroup?: boolean;
+  /** Group mode shows a tick box on creatures instead of the pack button. */
+  groupMode?: boolean;
   groupPosition?: "single" | "first" | "middle" | "last";
   isActiveSlot?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (participantId: string) => void;
   onChangeInitiative?: (participantId: string, initiative: number | null) => void;
   onDamageCreature?: (creatureId: string, amount: number) => void;
   onResolveInitiativeRequest?: (participantId: string, approve: boolean) => void;
@@ -588,9 +590,10 @@ function ParticipantCardFrame({
   isDragging = false,
   initiativeOrderNumber,
   listKey,
-  canGroup = false,
+  groupMode = false,
   groupPosition = "single",
   isActiveSlot,
+  isSelected = false,
   onChangeInitiative,
   onDamageCreature,
   onInspect,
@@ -598,6 +601,7 @@ function ParticipantCardFrame({
   onSelectActiveParticipant,
   onToggleGroup,
   onToggleInitiative,
+  onToggleSelect,
   participant,
   readOnly = false
 }: ParticipantCardFrameProps) {
@@ -702,6 +706,7 @@ function ParticipantCardFrame({
       style={cardStyle}
       className={clsx(styles.cardNumberedRow, isActiveParticipant && styles.cardNumberedRowActive)}
       data-pack-position={groupPosition === "single" ? undefined : groupPosition}
+      data-selected={isSelected || undefined}
     >
       <div className={styles.cardOrderColumn}>
         <span
@@ -747,30 +752,32 @@ function ParticipantCardFrame({
             </button>
           </div>
         ) : null}
-        {!readOnly && isInInitiative && participant.kind === "creature" && onToggleGroup ? (
+        {!readOnly &&
+        isInInitiative &&
+        participant.kind === "creature" &&
+        groupMode &&
+        onToggleSelect ? (
+          <label className={styles.packSelect} title="Tick to group this creature">
+            <input
+              type="checkbox"
+              checked={isSelected}
+              aria-label={`Select ${viewModel.title} to group`}
+              onChange={() => onToggleSelect(participant.participantId)}
+            />
+          </label>
+        ) : !readOnly &&
+          isInInitiative &&
+          participant.kind === "creature" &&
+          participant.groupId &&
+          onToggleGroup ? (
           <button
             type="button"
             className={styles.packButton}
-            disabled={!participant.groupId && !canGroup}
-            aria-label={
-              participant.groupId
-                ? `Take ${viewModel.title} out of its pack`
-                : `Pack ${viewModel.title} with the creature above`
-            }
-            title={
-              participant.groupId
-                ? "Leave pack"
-                : canGroup
-                  ? "Pack with the creature above (one shared turn)"
-                  : "Place another creature above to pack them"
-            }
+            aria-label={`Take ${viewModel.title} out of its pack`}
+            title="Leave pack"
             onClick={() => onToggleGroup(participant)}
           >
-            {participant.groupId ? (
-              <Unlink size={14} aria-hidden="true" />
-            ) : (
-              <Link2 size={14} aria-hidden="true" />
-            )}
+            <Unlink size={14} aria-hidden="true" />
           </button>
         ) : null}
       </div>

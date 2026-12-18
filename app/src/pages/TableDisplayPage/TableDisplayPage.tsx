@@ -1,7 +1,7 @@
 import { Maximize, Minimize, Shield, Swords } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import type { CampaignLiveEncounterTrackerRecord } from "../../api/campaigns";
+import type { CampaignLiveEncounterTrackerRecord, CampaignTablePicture } from "../../api/campaigns";
 import { getPartyGroupLiveEncounter } from "../../api/partyGroups";
 import { usePartyEvents } from "../../lib/useCampaignEvents";
 import { SidebarNav } from "../../components/AppShell/SidebarNav/SidebarNav";
@@ -212,6 +212,34 @@ function PackBox({ cards }: { cards: TableDisplayCard[] }) {
   );
 }
 
+/** The GM's picture covers the table view until it is hidden again. */
+function TablePictureOverlay({ picture }: { picture: CampaignTablePicture }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
+  return (
+    <div
+      className={styles.pictureOverlay}
+      role="img"
+      aria-label={picture.caption || "Table picture"}
+    >
+      {failedUrl === picture.imageUrl ? (
+        <p className={styles.pictureError}>The picture could not be loaded.</p>
+      ) : (
+        // no-referrer: the picture host should not learn which page shows it.
+        <img
+          key={picture.shownAt}
+          src={picture.imageUrl}
+          alt=""
+          className={styles.pictureImage}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedUrl(picture.imageUrl)}
+        />
+      )}
+      {picture.caption ? <p className={styles.pictureCaption}>{picture.caption}</p> : null}
+    </div>
+  );
+}
+
 /**
  * Full-screen, read-only view of the live encounter for a projector or a player's second screen.
  * It shows exactly what players are allowed to see and updates live over SSE.
@@ -224,6 +252,7 @@ function TableDisplayPage() {
   const { partyGroupId = "" } = useParams();
   const authStatus = useAppSelector((state) => state.auth.status);
   const [tracker, setTracker] = useState<CampaignLiveEncounterTrackerRecord | null>(null);
+  const [tablePicture, setTablePicture] = useState<CampaignTablePicture | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -252,7 +281,8 @@ function TableDisplayPage() {
     }
 
     getPartyGroupLiveEncounter(partyGroupId, { suppressFailureToast: true })
-      .then(({ liveEncounterTracker }) => {
+      .then(({ liveEncounterTracker, tablePicture: nextPicture }) => {
+        setTablePicture(nextPicture ?? null);
         setTracker(
           liveEncounterTracker ? normalizeLiveEncounterTracker(liveEncounterTracker) : null
         );
@@ -352,10 +382,14 @@ function TableDisplayPage() {
           </div>
         </header>
 
+        {tablePicture ? <TablePictureOverlay picture={tablePicture} /> : null}
+
         <p className={styles.srOnly} role="status" aria-live="polite">
-          {validTracker && activeCard
-            ? `Round ${validTracker.roundNumber}. ${activeCard.name}'s turn.`
-            : ""}
+          {tablePicture
+            ? `The GM is showing a picture${tablePicture.caption ? `: ${tablePicture.caption}` : ""}.`
+            : validTracker && activeCard
+              ? `Round ${validTracker.roundNumber}. ${activeCard.name}'s turn.`
+              : ""}
         </p>
 
         {authStatus === "guest" ? (

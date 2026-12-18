@@ -59,10 +59,7 @@
     var(--theme-paper-background-image);
   background-color: #fffdf8;
   background-clip: padding-box;
-  background-position:
-    center,
-    center,
-    center;
+  background-position: center, center, center;
   background-repeat: no-repeat;
   background-size:
     auto,
@@ -82,7 +79,10 @@
     var(--theme-paper-background-image);
   background-position: center, center, center;
   background-repeat: no-repeat;
-  background-size: auto, auto, 155% auto;
+  background-size:
+    auto,
+    auto,
+    155% auto;
   color: var(--theme-text-primary);
   text-shadow: none;
 }

@@ -24,9 +24,20 @@ import {
   updateCampaignVisibility,
   upsertCampaignPreparedEncounterCreatureById
 } from "../controllers/campaignController.js";
+import {
+  deleteTablePicture,
+  hideTablePicture,
+  saveTablePicture,
+  showTablePicture
+} from "../controllers/campaignTablePictureController.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 
 const campaignRoutes = Router();
+
+campaignRoutes.put("/:campaignId/table-picture", requireAuth, showTablePicture);
+campaignRoutes.delete("/:campaignId/table-picture", requireAuth, hideTablePicture);
+campaignRoutes.post("/:campaignId/table-pictures", requireAuth, saveTablePicture);
+campaignRoutes.delete("/:campaignId/table-pictures/:pictureId", requireAuth, deleteTablePicture);
 
 campaignRoutes.get("/", requireAuth, listCampaigns);
 campaignRoutes.post("/", requireAuth, createCampaign);

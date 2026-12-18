@@ -36,6 +36,7 @@ const CampaignDetailPage = lazyWithTrackedLoad(
 const CampaignEncounterBuilderPage = lazyWithTrackedLoad(
   () => import("./pages/DmToolsPage/CampaignEncounterBuilderPage")
 );
+const VaultPage = lazyWithTrackedLoad(() => import("./pages/VaultPage"));
 const TableDisplayPage = lazyWithTrackedLoad(
   () => import("./pages/TableDisplayPage/TableDisplayPage")
 );
@@ -134,6 +135,7 @@ function App() {
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
           <Route path="/table/:partyGroupId" element={<TableDisplayPage />} />
+          <Route path="/gm-tools/campaign-manager/:campaignId/vault" element={<VaultPage />} />
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
             <Route path="/account" element={<AccountPage />} />
