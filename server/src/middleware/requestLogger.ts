@@ -15,7 +15,8 @@ export function requestLogger(request: Request, _response: Response, next: NextF
   const startedAt = performance.now();
 
   if (process.env.NODE_ENV !== "test") {
-    console.info(`${request.method} ${request.originalUrl}`);
+    // OAuth callbacks contain a one-time code and state in the query string.
+    console.info(`${request.method} ${request.path}`);
   }
 
   _response.on("finish", () => {
