@@ -41,11 +41,24 @@
 }
 
 .heroIntro {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: 0.92rem;
   padding: calc(var(--home-hero-padding) * 0.5) var(--home-hero-padding) var(--home-hero-padding);
+}
+
+.heroIntro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../../assets/svg/hero-star-chart.svg") right center / auto 109% no-repeat;
+  mask-image: linear-gradient(to right, transparent 44%, black 70%);
+  opacity: 0.17;
 }
 
 .themeToggle {
@@ -549,6 +562,11 @@
 }
 
 @media (max-width: 899px) {
+  .heroIntro::before {
+    background-position: right -4rem center;
+    opacity: 0.11;
+  }
+
   .dashboardGrid {
     grid-template-columns: minmax(0, 1fr);
   }
