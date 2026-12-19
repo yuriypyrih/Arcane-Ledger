@@ -1,16 +1,7 @@
-import {
-  Cloud,
-  Headset,
-  Image,
-  Moon,
-  Newspaper,
-  Sparkles,
-  Sun,
-  Swords,
-  Users
-} from "lucide-react";
+import { Cloud, Headset, Image, Moon, Sparkles, Sun, Swords, Users } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
+import arcaneLedgerTitle from "../../assets/svg/arcane-ledger-title.svg";
 import type { AppShellOutletContext } from "../../components/AppShell/outletContext";
 import CharacterRow from "../../components/CharactersPage/CharacterRow";
 import PwaInstallPanel from "../../components/PwaInstallPanel";
@@ -18,8 +9,8 @@ import { useAppSelector } from "../../store";
 import { GUEST_CHARACTER_LIMIT, USER_CHARACTER_LIMIT } from "../CharactersPage/characterLimits";
 import { useCharacterRosterEntries } from "../CharactersPage/useCharacterRosterEntries";
 import { DM_TOOLS_TABS, createDmToolsPath, type DmToolsTabId } from "../DmToolsPage/dmToolsTabs";
-import { latestPatchNote } from "../PatchNotesPage/patchNotes";
 import EmptyRosterGuestBanner from "./EmptyRosterGuestBanner";
+import NewsCarousel from "./NewsCarousel";
 import styles from "./HomePage.module.css";
 
 const dmToolToneClassNames = {
@@ -59,37 +50,19 @@ function HomePage() {
         >
           <ThemeIcon size={17} strokeWidth={2.1} aria-hidden="true" />
         </button>
-        <div className={styles.heroContent}>
-          <div className={styles.heroPortrait} aria-hidden="true">
-            <img
-              className={styles.heroPortraitImage}
-              src="/icons/icon-512.png"
-              alt=""
-              width="512"
-              height="512"
-            />
-          </div>
-          <div className={styles.heroCopy}>
+        <div className={styles.heroIntro}>
+          <hgroup>
             <h2 id="home-dashboard-title" className={styles.title}>
-              <span className={styles.titleText}>Arcane Ledger</span>
-              <span className={styles.titleRuneLayer} aria-hidden="true" />
+              <img src={arcaneLedgerTitle} alt="Arcane Ledger" width="1140" height="194" />
             </h2>
             <p className={styles.heroText}>
-              A powerful artifact for bringing your fantasy to life, kept by ancient scribes who
-              remember your spells, classes, inventory, bestiary, and much more.
+              A powerful artifact that brings your fantasy to life, created by ancient scribes who
+              keep track of your spells, classes, inventory, bestiary, and more.
             </p>
-            <p className={styles.heroRuleLine}>Compatible with 5e and PHB 2024 rules</p>
-            <p className={styles.heroCustomLine}>
-              A versatile tool with enough room for even the wildest homebrews.
-            </p>
-            <Link className={styles.patchNotesLink} to="/patch-notes">
-              <Newspaper size={16} aria-hidden="true" />
-              <span>
-                Read the Patch Notes <strong>{latestPatchNote.version}</strong>
-              </span>
-            </Link>
-          </div>
+          </hgroup>
+          <p className={styles.heroRuleLine}>Compatible with 5e and PHB 2024 rules</p>
         </div>
+        <NewsCarousel />
       </section>
 
       <div className={styles.dashboardGrid}>

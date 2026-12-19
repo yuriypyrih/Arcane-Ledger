@@ -1,4 +1,6 @@
 .nav {
+  --nav-target-size: 44px;
+  --nav-gold: #ffda8a;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -16,16 +18,16 @@
 }
 
 .leftCluster {
-  gap: 0.42rem;
+  gap: 0.75rem;
 }
 
 .linkGroup {
-  gap: 0.28rem;
+  gap: 0.08rem;
 }
 
 .rightCluster {
   flex: 0 0 auto;
-  gap: 0.45rem;
+  gap: 0.25rem;
 }
 
 .accountMenuRoot {
@@ -47,25 +49,18 @@
   background: transparent;
   color: rgba(255, 244, 225, 0.82);
   cursor: pointer;
-  min-height: 34px;
+  min-height: var(--nav-target-size);
   text-decoration: none;
   transition:
     border-color 140ms ease,
     background 140ms ease,
     box-shadow 140ms ease,
     color 140ms ease,
-    filter 140ms ease,
     text-shadow 140ms ease;
 }
 
 .brandLink {
-  gap: 0.3rem;
-  color: #fff4df;
-  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  font-size: 1.02rem;
-  font-weight: 700;
-  padding: 0 0.56rem;
-  white-space: nowrap;
+  min-width: var(--nav-target-size);
 }
 
 .lazyLoadingIndicator {
@@ -73,15 +68,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.32rem;
-  min-height: 34px;
-  color: #f8fcff;
+  min-height: var(--nav-target-size);
   font-size: 0.86rem;
   line-height: 1;
-  padding: 0 0.58rem;
-  text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.38),
-    0 0 4px rgba(118, 204, 255, 0.42),
-    0 0 8px rgba(30, 132, 255, 0.28);
+  padding: 0 0.68rem;
+  pointer-events: none;
   white-space: nowrap;
 }
 
@@ -89,31 +80,27 @@
   flex: 0 0 auto;
   width: 0.94rem;
   height: 0.94rem;
-  filter:
-    drop-shadow(0 0 1px rgba(255, 255, 246, 0.28))
-    drop-shadow(0 0 4px rgba(88, 181, 255, 0.4))
-    drop-shadow(0 0 6px rgba(0, 96, 255, 0.18));
   animation: lazyLoadingSpin 850ms linear infinite;
 }
 
-.navLink {
-  gap: 0.32rem;
-  font-size: 0.86rem;
-  line-height: 1;
-  padding: 0 0.58rem;
-  white-space: nowrap;
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  /* Include controls with their own cursor and overlays outside the app shell. */
+  :global(html):has(.lazyLoadingIndicator),
+  :global(html):has(.lazyLoadingIndicator) * {
+    cursor: progress !important;
+  }
 }
 
+.navLink,
 .navButton {
   gap: 0.32rem;
   font: inherit;
   font-size: 0.86rem;
   line-height: 1;
-  padding: 0 0.58rem;
+  padding: 0 0.68rem;
   white-space: nowrap;
 }
 
-.brandLink > span,
 .navLink > span,
 .navButton > span {
   position: relative;
@@ -132,6 +119,7 @@
   }
 }
 
+.brandLink img,
 .navLink svg,
 .navButton svg {
   transition: filter 140ms ease;
@@ -140,33 +128,10 @@
 .broadLayoutSwitch {
   display: none;
   gap: 0.45rem;
-  padding: 0 0.42rem 0 0.68rem;
+  padding: 0 0.52rem 0 0.78rem;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0;
-}
-
-.broadLayoutSwitch:hover,
-.broadLayoutSwitch:focus-visible {
-  background: transparent;
-  border-color: transparent;
-  color: #f6fbff;
-  box-shadow: none;
-  text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.42),
-    0 0 5px rgba(93, 181, 255, 0.4),
-    0 0 10px rgba(0, 110, 255, 0.2);
-}
-
-.broadLayoutSwitchActive {
-  background: transparent;
-  border-color: transparent;
-  color: #f7fcff;
-  box-shadow: none;
-  text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.36),
-    0 0 4px rgba(112, 197, 255, 0.38),
-    0 0 8px rgba(24, 123, 255, 0.22);
 }
 
 .broadLayoutLabel {
@@ -178,8 +143,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  min-height: 34px;
+  min-height: var(--nav-target-size);
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   cursor: default;
   font: inherit;
@@ -187,10 +153,12 @@
   font-weight: 750;
   letter-spacing: 0;
   line-height: 1;
-  padding: 0 0.24rem;
+  padding: 0 0.34rem;
   text-decoration: none;
   white-space: nowrap;
   transition:
+    background 140ms ease,
+    box-shadow 140ms ease,
     color 140ms ease,
     text-shadow 140ms ease;
 }
@@ -202,7 +170,6 @@ button.syncStatusBadge {
 button.syncStatusBadge:hover,
 button.syncStatusBadge:focus-visible {
   color: #fff4df;
-  outline: none;
   text-decoration: underline;
   text-underline-offset: 0.16rem;
 }
@@ -250,57 +217,42 @@ button.syncStatusBadge:focus-visible {
 }
 
 .broadLayoutSwitchActive .switchTrack {
-  border-color: rgba(139, 210, 255, 0.54);
-  background: rgba(13, 62, 118, 0.58);
-  box-shadow: 0 0 4px rgba(22, 119, 255, 0.18);
+  border-color: rgba(255, 218, 138, 0.62);
+  background: rgba(155, 94, 24, 0.58);
 }
 
 .broadLayoutSwitchActive .switchThumb {
-  background: #fafdff;
-  box-shadow:
-    0 0 1px rgba(255, 255, 255, 0.38),
-    0 0 4px rgba(64, 158, 255, 0.24);
+  background: var(--nav-gold);
   transform: translateX(14px);
 }
 
-.brandLink:hover,
-.navLink:hover,
-.navButton:hover {
-  background: transparent;
-  border-color: transparent;
-  color: #f6fbff;
-  box-shadow: none;
-  text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.42),
-    0 0 5px rgba(93, 181, 255, 0.4),
-    0 0 10px rgba(0, 110, 255, 0.2);
+@media (hover: hover) {
+  :where(.navLink, .navButton, .broadLayoutSwitch):hover {
+    color: #ffe9bc;
+    text-shadow: 0 0 6px rgba(237, 189, 100, 0.48);
+  }
+
+  .brandLink:hover img,
+  :where(.navLink, .navButton):hover svg {
+    filter: drop-shadow(0 0 4px rgba(237, 189, 100, 0.46));
+  }
 }
 
-.navLink:hover svg,
-.navButton:hover svg {
-  filter:
-    drop-shadow(0 0 2px rgba(255, 255, 246, 0.32))
-    drop-shadow(0 0 5px rgba(72, 162, 255, 0.36));
+.navLinkActive,
+.broadLayoutSwitchActive,
+.lazyLoadingIndicator {
+  color: var(--nav-gold);
 }
 
-.navLinkActive {
-  background: transparent;
-  border-color: transparent;
-  color: #f8fcff;
-  box-shadow: none;
+.lazyLoadingIndicator {
   text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.38),
-    0 0 4px rgba(118, 204, 255, 0.42),
-    0 0 8px rgba(30, 132, 255, 0.28);
+    0 0 4px rgba(255, 207, 113, 0.42),
+    0 0 9px rgba(232, 150, 48, 0.28);
 }
 
-.brandLink.navLinkActive:hover,
-.navLink.navLinkActive:hover {
-  color: #f8fcff;
-  text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.38),
-    0 0 4px rgba(118, 204, 255, 0.42),
-    0 0 8px rgba(30, 132, 255, 0.28);
+.lazyLoadingIcon {
+  filter: drop-shadow(0 0 3px rgba(255, 207, 113, 0.4))
+    drop-shadow(0 0 6px rgba(232, 150, 48, 0.22));
 }
 
 .navLinkActive > span::after,
@@ -314,11 +266,11 @@ button.syncStatusBadge:focus-visible {
   border-radius: var(--radius-pill);
   background: linear-gradient(
     90deg,
-    rgba(44, 145, 255, 0),
-    rgba(109, 206, 255, 0.56) 22%,
-    rgba(255, 255, 246, 0.72) 52%,
-    rgba(44, 145, 255, 0.58) 78%,
-    rgba(44, 145, 255, 0)
+    transparent,
+    rgba(237, 189, 100, 0.66) 22%,
+    var(--nav-gold) 50%,
+    rgba(237, 189, 100, 0.66) 78%,
+    transparent
   );
 }
 
@@ -326,24 +278,9 @@ button.syncStatusBadge:focus-visible {
   display: none;
 }
 
-.navLinkActive svg,
-.navLink.navLinkActive:hover svg {
-  filter:
-    drop-shadow(0 0 1px rgba(255, 255, 246, 0.28))
-    drop-shadow(0 0 4px rgba(88, 181, 255, 0.4))
-    drop-shadow(0 0 6px rgba(0, 96, 255, 0.18));
-}
-
-.broadLayoutSwitchActive:hover,
-.broadLayoutSwitchActive:focus-visible {
-  background: transparent;
-  border-color: transparent;
-  color: #f7fcff;
-  box-shadow: none;
-  text-shadow:
-    0 0 1px rgba(255, 255, 246, 0.36),
-    0 0 4px rgba(112, 197, 255, 0.38),
-    0 0 8px rgba(24, 123, 255, 0.22);
+:is(.brandLink, .navLink, .navButton, .broadLayoutSwitch, button.syncStatusBadge):focus-visible {
+  outline: 2px solid var(--nav-gold);
+  outline-offset: -2px;
 }
 
 .menuButton {
@@ -359,7 +296,7 @@ button.syncStatusBadge:focus-visible {
 
 .accountMenu {
   position: absolute;
-  top: calc(100% + 0.58rem);
+  top: calc(100% + 8px);
   right: 0;
   z-index: 5;
   display: grid;
@@ -498,33 +435,44 @@ button.syncStatusBadge:focus-visible {
 }
 
 @media (max-width: 899px) {
-  .leftCluster {
-    gap: 0.24rem;
+  .nav {
+    gap: 4px;
   }
 
-  .brandLink,
-  .navLink,
-  .navButton {
-    padding: 0 0.42rem;
+  .leftCluster,
+  .rightCluster {
+    gap: 4px;
+  }
+
+  .linkGroup {
+    gap: 2px;
   }
 
   .navLink,
   .navButton {
     position: relative;
-    min-width: 34px;
-    font-size: 0.8rem;
+    min-width: var(--nav-target-size);
     padding: 0;
+  }
+
+  .navLink svg,
+  .navButton svg {
+    width: 19px;
+    height: 19px;
   }
 
   .lazyLoadingIndicator {
-    min-width: 34px;
-    padding: 0;
+    width: var(--nav-target-size);
+    padding: 0 4px;
   }
 
-  .lazyLoadingText {
-    display: none;
+  .lazyLoadingIcon,
+  .syncStatusBadge svg {
+    width: 16px;
+    height: 16px;
   }
 
+  .lazyLoadingText,
   .navLink > span,
   .navButton > span {
     display: none;
@@ -534,13 +482,42 @@ button.syncStatusBadge:focus-visible {
   .navButton.navLinkActive::after {
     display: block;
     right: auto;
-    bottom: 4px;
+    bottom: 6px;
     left: 50%;
-    width: 15px;
+    width: 19px;
     transform: translateX(-50%);
   }
 
   .syncStatusBadge {
-    padding: 0 0.18rem;
+    min-width: var(--nav-target-size);
+    padding: 0 3px;
+  }
+
+  .accountMenuItem {
+    min-height: 46px;
+  }
+
+  .accountThemeToggle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 374px) {
+  .nav,
+  .leftCluster,
+  .linkGroup,
+  .rightCluster {
+    gap: 0;
+  }
+
+  .navLink,
+  .navButton {
+    min-width: 40px;
+  }
+
+  .syncStatusBadge {
+    gap: 3px;
+    padding: 0;
   }
 }

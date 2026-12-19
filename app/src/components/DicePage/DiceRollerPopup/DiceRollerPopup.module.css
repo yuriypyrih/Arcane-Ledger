@@ -4,6 +4,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(32, 18, 12, 0.34);
   padding: 0 0.85rem 0.85rem;
   z-index: 52;
@@ -223,16 +225,14 @@
 :global(html[data-theme="dark"]) .natural20Pill {
   border-color: rgba(239, 189, 117, 0.44);
   background:
-    linear-gradient(180deg, rgba(91, 63, 22, 0.96), rgba(123, 79, 22, 0.92)),
-    rgba(83, 57, 24, 0.9);
+    linear-gradient(180deg, rgba(91, 63, 22, 0.96), rgba(123, 79, 22, 0.92)), rgba(83, 57, 24, 0.9);
   color: #ffe3aa;
 }
 
 .natural1Pill {
   border-color: rgba(83, 21, 26, 0.74);
   background:
-    linear-gradient(180deg, rgba(44, 14, 18, 0.98), rgba(102, 18, 26, 0.96)),
-    rgba(76, 17, 23, 0.94);
+    linear-gradient(180deg, rgba(44, 14, 18, 0.98), rgba(102, 18, 26, 0.96)), rgba(76, 17, 23, 0.94);
   color: #ffd8d8;
 }
 
@@ -315,5 +315,20 @@
 
   .modalCard {
     padding: 0.65rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .viewportStage {
+    height: min(48dvh, 210px);
+  }
+
+  .resultPanel {
+    gap: 0.2rem;
+    padding-block: 0.45rem;
+  }
+
+  .resultValue {
+    font-size: 14dvh;
   }
 }

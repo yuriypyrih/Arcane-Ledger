@@ -1,3 +1,11 @@
+/* Keep the quick roller clear of the fixed turn controls when both cannot fit side by side. */
+@media (max-width: 1535px) {
+  :global(main):has(.root) {
+    --floating-footer-height: 7rem;
+    padding-bottom: calc(var(--space-page-end-padding) + var(--floating-footer-height));
+  }
+}
+
 .root {
   position: fixed;
   z-index: 20;
@@ -135,6 +143,10 @@
 }
 
 @media (max-width: 520px) {
+  :global(main):has(.root) {
+    --floating-footer-height: 6rem;
+  }
+
   .root {
     inset: auto 0 0;
     width: auto;

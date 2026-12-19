@@ -4,10 +4,32 @@ export type PatchNote = {
   version: `v${number}.${number}.${number}`;
   title: string;
   date: string;
+  image?: string;
   description: SpellDescriptionEntry[];
 };
 
 export const patchNotes: PatchNote[] = [
+  {
+    version: "v1.3.0",
+    title: "The Golden Age",
+    date: "2026-12-19",
+    description: [
+      "Arcane Ledger has a new look, with a redesigned logo, updated app icons, and gold accents on the homepage and navigation bar.",
+      "<strong>Overview</strong>",
+      {
+        type: "list",
+        style: "bullet",
+        items: [
+          "Google SSO lets you sign in or register with a verified Gmail address.",
+          "The navigation bar now hides as you scroll down and returns as you scroll up.",
+          "Added a homepage carousel for news and patch notes.",
+          "Added 10 Arcana Unleashed backgrounds to character creation.",
+          "Fixed minimum weapon damage rolls and corrected how Dexterity affects Armor Class in medium and heavy armor."
+        ]
+      },
+      "Exciting developments are on the way and the team cannot wait to share more Arcane Ledger features that are coming soon!"
+    ]
+  },
   {
     version: "v1.2.0",
     title: "Arcana Unleashed",

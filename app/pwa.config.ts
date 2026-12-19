@@ -42,7 +42,8 @@ export function appPwaPlugins(buildId: string) {
         "favicon-32x32.png",
         "apple-touch-icon.png",
         "icons/icon-192.png",
-        "icons/icon-512.png"
+        "icons/icon-512.png",
+        "icons/icon-maskable-512.png"
       ],
       manifest: {
         name: "Arcane Ledger",
@@ -55,19 +56,19 @@ export function appPwaPlugins(buildId: string) {
         start_url: "/",
         icons: [
           {
-            src: "icons/icon-192.png",
+            src: "icons/icon-192.png?v=3",
             sizes: "192x192",
             type: "image/png",
             purpose: "any"
           },
           {
-            src: "icons/icon-512.png",
+            src: "icons/icon-512.png?v=3",
             sizes: "512x512",
             type: "image/png",
             purpose: "any"
           },
           {
-            src: "icons/icon-512.png",
+            src: "icons/icon-maskable-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable"

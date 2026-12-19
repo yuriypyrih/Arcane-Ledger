@@ -213,6 +213,7 @@ function CharacterSheetPage() {
         />
       ) : null}
       <ThumbDiceButton
+        preloadRenderer
         aboveButton={
           hasSpellcastingSection && isSmallScreen ? (
             <SpellcastingThumbButton key={character.id} sectionRef={spellcastingSectionRef} />

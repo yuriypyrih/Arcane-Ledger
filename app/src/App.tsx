@@ -130,7 +130,6 @@ function App() {
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
           <Route element={<AppShell />}>
-            <Route index element={<HomePage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/administration" element={<AdministrationPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
@@ -141,10 +140,18 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
             <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+            {/* The sheet stacks its spellcasting shortcut above its own quick roller. */}
+            <Route path="/characters/:characterId" element={<CharacterSheetPage />} />
+            <Route path="/dm-tools/*" element={<LegacyGmToolsRedirect />} />
+            <Route path="/library/*" element={<LegacyCompendiumRedirect from="/library" />} />
+            <Route path="/codex/*" element={<LegacyCompendiumRedirect from="/codex" />} />
+            <Route path="*" element={<Navigate replace to="/" />} />
+          </Route>
+          <Route element={<AppShell showQuickDice />}>
+            <Route index element={<HomePage />} />
             <Route path="/characters" element={<CharactersPage />} />
             <Route path="/characters/new" element={<CharacterBuilderPage />} />
             <Route path="/characters/:characterId/edit" element={<CharacterBuilderPage />} />
-            <Route path="/characters/:characterId" element={<CharacterSheetPage />} />
             <Route path="/compendium" element={<CodexPage />} />
             <Route path="/gm-tools" element={<DmToolsPage />} />
             <Route path="/patch-notes" element={<PatchNotesPage />} />
@@ -168,10 +175,6 @@ function App() {
             <Route path="/compendium/items/:key" element={<ItemCodexEntryPage />} />
             <Route path="/compendium/monsters/:key" element={<MonsterCodexEntryPage />} />
             <Route path="/compendium/:entryId" element={<CodexEntryPage />} />
-            <Route path="/dm-tools/*" element={<LegacyGmToolsRedirect />} />
-            <Route path="/library/*" element={<LegacyCompendiumRedirect from="/library" />} />
-            <Route path="/codex/*" element={<LegacyCompendiumRedirect from="/codex" />} />
-            <Route path="*" element={<Navigate replace to="/" />} />
           </Route>
         </Routes>
       </Suspense>

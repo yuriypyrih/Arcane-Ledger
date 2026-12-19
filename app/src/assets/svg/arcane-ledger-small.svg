@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- Align the serifs and stem to the navbar's 40px grid. -->
+  <title>Arcane Ledger</title>
+  <g fill="#EDBD64">
+    <path d="M17 1 30 27.4Q30.8 29 32.5 29V30H23V29Q25 28.5 24.2 26.6L16 7.7 7.8 26.8Q7.1 28.5 10 29V30H1V29Q3.4 28.5 4.3 26.5Z"/>
+    <path d="M16 15Q16.8 19 19.8 20.5Q18 21 18 23.5V35H27C32 35 35 32 37.5 26H38.5L36 37H11V36Q14 35.5 14 33V23.5Q14 21 12.2 20.5Q15.2 19 16 15Z"/>
+  </g>
+</svg>

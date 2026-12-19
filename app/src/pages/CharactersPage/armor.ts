@@ -12,7 +12,8 @@ import type {
 } from "../../types";
 import {
   getAbilityModifierBreakdownForCharacter,
-  getAbilityModifierForCharacter
+  getAbilityModifierForCharacter,
+  getAbilityScoreForCharacter
 } from "./abilities";
 import { formatCustomTraitBonusFormulaTerm } from "./customTraitEffects";
 import {
@@ -461,21 +462,20 @@ function getDefaultArmorClassMode(
     };
   }
 
-  const mediumArmorDexCap = hasMediumArmorMasterForCharacter(character) ? 3 : 2;
+  let dexCap: number | null = null;
+  if (wornBodyArmor.armorType === "medium") {
+    const canUseMediumArmorMaster =
+      hasMediumArmorMasterForCharacter(character) &&
+      getAbilityScoreForCharacter(character, "DEX") >= 16;
+    dexCap = canUseMediumArmorMaster ? 3 : 2;
+  }
 
   return {
     key: wornBodyArmor.key,
     label: wornBodyArmor.name,
     baseValue: wornBodyArmor.armorBase,
-    abilityModifiers: ["DEX"],
-    abilityModifierCaps: {
-      DEX:
-        wornBodyArmor.armorType === "heavy"
-          ? 0
-          : wornBodyArmor.armorType === "medium"
-            ? mediumArmorDexCap
-            : null
-    },
+    abilityModifiers: wornBodyArmor.armorType === "heavy" ? [] : ["DEX"],
+    abilityModifierCaps: { DEX: dexCap },
     shieldAllowed: true,
     isApplicable: true,
     isDefault: true
@@ -530,19 +530,21 @@ function buildArmorClassBreakdownEntries(
     },
     ...mode.abilityModifiers.flatMap((ability) => {
       const breakdown = getAbilityModifierBreakdownForCharacter(character, ability);
-      const cappedBaseValue =
-        mode.abilityModifierCaps?.[ability] === null ||
-        mode.abilityModifierCaps?.[ability] === undefined
-          ? breakdown.baseValue
-          : Math.min(breakdown.baseValue, mode.abilityModifierCaps[ability] ?? 0);
-
-      return [
-        {
-          label: ability,
-          value: cappedBaseValue
-        },
+      const cap = mode.abilityModifierCaps?.[ability];
+      const modifierEntries = [
+        { label: ability, value: breakdown.baseValue },
         ...breakdown.bonusEntries
       ];
+      if (cap != null && breakdown.total > cap) {
+        if (breakdown.bonusEntries.length === 0) {
+          return [{ label: ability, value: cap }];
+        }
+        modifierEntries.push({
+          label: `(${ability} capped at ${cap})`,
+          value: cap - breakdown.total
+        });
+      }
+      return modifierEntries;
     })
   ];
 

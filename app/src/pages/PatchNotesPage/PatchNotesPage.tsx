@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import DescriptionContent from "../../components/DescriptionContent/DescriptionContent";
 import { patchNotes } from "./patchNotes";
 import styles from "./PatchNotesPage.module.css";
@@ -11,7 +13,11 @@ const patchDateFormatter = new Intl.DateTimeFormat("en", {
 
 function PatchNotesPage() {
   return (
-    <section className={styles.page} aria-labelledby="patch-notes-title">
+    <section className={styles.page} aria-label="Patch notes">
+      <Link to="/" className={styles.backLink}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to home
+      </Link>
       <div className={styles.notes}>
         {patchNotes.map((patch) => (
           <article className={styles.note} key={patch.version}>

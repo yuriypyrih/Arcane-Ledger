@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Outlet, useMatch } from "react-router-dom";
+import { Outlet, useLocation, useMatch } from "react-router-dom";
+import { useIsLazyLoading } from "../../lib/lazyLoadTracker";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import {
   applyThemeModePreferenceToDocument,
@@ -11,15 +12,20 @@ import {
 } from "../../storage/preferences";
 import type { ThemeModePreference } from "../../storage/preferences";
 import { MEDIA_QUERIES } from "../../styles/breakpoints";
+import ThumbDiceButton from "../CharactersPage/CharacterSheetPage/ThumbDiceButton";
 import ToastHost from "../ToastViewport";
 import PrimaryNav from "./PrimaryNav";
 import { navigationLinks } from "./navigationLinks";
 import type { AppShellOutletContext } from "./outletContext";
+import { useAutoHideHeader } from "./useAutoHideHeader";
 import styles from "./AppShell.module.css";
 
 const BROAD_LAYOUT_LG_COMPACT_CLASS = "broad-layout-lg-compact";
 
-function AppShell() {
+function AppShell({ showQuickDice = false }: { showQuickDice?: boolean }) {
+  const { pathname } = useLocation();
+  const isLazyLoading = useIsLazyLoading();
+  const headerRef = useAutoHideHeader(isLazyLoading);
   const characterSheetMatch = useMatch({ path: "/characters/:characterId", end: true });
   const characterSheetId = characterSheetMatch?.params.characterId;
   const characterSheetLocalId =
@@ -41,10 +47,7 @@ function AppShell() {
       return undefined;
     }
 
-    document.documentElement.classList.toggle(
-      BROAD_LAYOUT_LG_COMPACT_CLASS,
-      useLgCompactScale
-    );
+    document.documentElement.classList.toggle(BROAD_LAYOUT_LG_COMPACT_CLASS, useLgCompactScale);
 
     return () => {
       document.documentElement.classList.remove(BROAD_LAYOUT_LG_COMPACT_CLASS);
@@ -88,10 +91,11 @@ function AppShell() {
 
   return (
     <div className={isBroadLayoutActive ? `${styles.shell} ${styles.shellBroad}` : styles.shell}>
-      <header className={styles.header}>
+      <header ref={headerRef} className={styles.header}>
         <div className={styles.headerInner}>
           <PrimaryNav
             links={navigationLinks}
+            isLazyLoading={isLazyLoading}
             broadLayout={broadLayout}
             characterSheetId={characterSheetLocalId}
             showBroadLayoutSwitch={showBroadLayoutSwitch}
@@ -103,6 +107,7 @@ function AppShell() {
       </header>
       <main className={styles.main}>
         <Outlet context={outletContext} />
+        {showQuickDice && <ThumbDiceButton key={pathname} />}
       </main>
       <ToastHost />
     </div>

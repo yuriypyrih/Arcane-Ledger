@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff1b8"/>
+      <stop offset=".58" stop-color="#edbd64"/>
+      <stop offset="1" stop-color="#bb783b"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffc875" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#ea955a" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-12Q1-1 8 0 1 1 0 12-1 1-8 0-1-1 0-12Z" fill="#ffdd8f"/>
+    <g id="pages" stroke="url(#gold)" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M128 149Q108 126 67 124L46 170Q90 165 128 186Z" fill="#3c2938"/>
+      <path d="M62 145L50 147 32 183Q79 175 119 193H128"/>
+      <path d="M128 166Q107 140 74 136M114 163Q96 149 71 147M96 162L68 157" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g stroke="#edbd64" opacity=".45">
+    <circle cx="128" cy="128" r="103"/>
+    <circle cx="128" cy="128" r="96" stroke-dasharray="1 5.28" stroke-width="4"/>
+    <circle cx="128" cy="128" r="84"/>
+    <path d="M128 25L231 128 128 231 25 128ZM55 55H201V201H55Z"/>
+    <path d="M128 8L134 25 128 42 122 25ZM128 214L134 231 128 248 122 231ZM8 128L25 122 42 128 25 134ZM214 128L231 122 248 128 231 134Z" fill="#edbd64"/>
+  </g>
+  <circle cx="128" cy="101" r="69" fill="url(#glow)"/>
+  <path d="M128 51Q132 94 166 98 132 102 128 142 124 102 90 98 124 94 128 51Z" fill="url(#gold)"/>
+  <path d="M128 82L134 98 128 114 122 98Z" fill="#fff9da"/>
+  <use href="#star" x="85" y="76"/>
+  <use href="#star" x="173" y="67"/>
+  <use href="#star" x="184" y="111"/>
+  <use href="#star" x="59" y="104"/>
+  <use href="#pages"/>
+  <use href="#pages" transform="translate(256) scale(-1 1)"/>
+</svg>
