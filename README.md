@@ -114,6 +114,21 @@ npm run dev
 
 **Local email testing**: set `LOCAL_EMAIL_FILE_PATH=.local-emails.log` in `server/.env` to write verification and password-reset emails to a local file instead of sending them via Resend. This file is ignored by git.
 
+**Google sign-in (optional)**: create a Web OAuth client in Google Cloud with the redirect URI
+`http://localhost:3001/api/v1/auth/google/callback`, then set `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` in the untracked `server/.env`. Without them the
+"Continue with Google" button shows a "not available" message.
+
+Google sign-in and registration require a Google-verified `@gmail.com` address. Other addresses
+use email and password. Returning users are identified by Google's stable subject ID. On first
+sign-in, an exact email match (after trimming and lowercasing) links an active, verified Arcane
+Ledger account, including an administrator, without changing its password, role, or ID. Unverified
+accounts must complete Arcane Ledger email verification first. A different Google identity cannot
+replace an existing link. A new Gmail address creates a regular user.
+
+The Express request logger omits query strings. Before deployment, configure the reverse proxy
+to omit query strings from callback logs as well. They contain the authorization code and state.
+
 Build each project from its own directory:
 
 ```bash
