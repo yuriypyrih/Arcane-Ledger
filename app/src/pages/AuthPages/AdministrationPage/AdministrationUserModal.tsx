@@ -87,7 +87,7 @@ function AdministrationUserModal({
             </div>
             <div className={styles.modalField}>
               <span>Last Active</span>
-              <strong>{formatAdministrationDate(user.lastActive)}</strong>
+              <strong>{formatAdministrationDate(user.lastActive, "dateTime")}</strong>
             </div>
             <label className={`${styles.modalField} ${styles.modalRoleField}`}>
               <span>Role</span>
@@ -117,7 +117,6 @@ function AdministrationUserModal({
               type="button"
               variant="OUTLINE"
               icon={<X size={16} aria-hidden="true" />}
-              fullWidth={false}
               disabled={isBusy}
               onClick={onClose}
             >
@@ -126,7 +125,6 @@ function AdministrationUserModal({
             <ActionButton
               type="submit"
               icon={<Save size={16} aria-hidden="true" />}
-              fullWidth={false}
               loading={isBusy}
               disabled={!canSave}
             >

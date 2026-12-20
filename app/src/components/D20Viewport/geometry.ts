@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { DieTheme, NaturalOutcome } from "../../types";
+import type { DieTheme, NaturalOutcome, RolledDie } from "../../types";
 import {
   DIE_Y,
   UP_AXIS,
@@ -243,27 +243,18 @@ export function getTargetQuaternion(sides: number, value: number): THREE.Quatern
   return new THREE.Quaternion().setFromAxisAngle(UP_AXIS, twistAngle).multiply(liftToTop);
 }
 
-function getDieLayoutFootprint(sides: number): {
-  x: number;
-  z: number;
-} {
-  if (sides === 100) {
-    return {
-      x: 5.35,
-      z: 4.7
-    };
-  }
-
-  return {
-    x: 2.7,
-    z: 2.35
-  };
+export function getDiceGrid(dice: RolledDie[]) {
+  const columns = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(dice.length))));
+  const rows = Math.max(1, Math.ceil(dice.length / columns));
+  const footprint = dice.some((die) => die.sides === 100)
+    ? { x: 5.35, z: 4.7 }
+    : { x: 2.7, z: 2.35 };
+  return { columns, rows, footprint };
 }
 
 export function getDiePositions(
   index: number,
-  total: number,
-  diceSides: number[] = [],
+  grid: ReturnType<typeof getDiceGrid>,
   layoutScale = 1,
   startJitter: DiePositionStartJitter = {
     x: Math.random() * 1.2,
@@ -273,23 +264,11 @@ export function getDiePositions(
   start: THREE.Vector3;
   end: THREE.Vector3;
 } {
-  const columns = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(total))));
-  const rows = Math.ceil(total / columns);
+  const { columns, rows, footprint } = grid;
   const column = index % columns;
   const row = Math.floor(index / columns);
-  const gridFootprint = diceSides.length > 0
-    ? diceSides
-        .map(getDieLayoutFootprint)
-        .reduce(
-          (maxFootprint, footprint) => ({
-            x: Math.max(maxFootprint.x, footprint.x),
-            z: Math.max(maxFootprint.z, footprint.z)
-          }),
-          getDieLayoutFootprint(20)
-        )
-    : getDieLayoutFootprint(20);
-  const spacingX = gridFootprint.x * layoutScale;
-  const spacingZ = gridFootprint.z * layoutScale;
+  const spacingX = footprint.x * layoutScale;
+  const spacingZ = footprint.z * layoutScale;
   const width = (columns - 1) * spacingX;
   const depth = (rows - 1) * spacingZ;
   const end = new THREE.Vector3(

@@ -6,6 +6,7 @@ import {
   createDieShape,
   createPlaneMesh,
   createRandomQuaternion,
+  getDiceGrid,
   getDiePositions,
   getTargetQuaternion
 } from "./geometry";
@@ -16,6 +17,7 @@ import styles from "./D20Viewport.module.css";
 
 const TABLETOP_SIZE = 34;
 const VIEW_HEIGHT = 13;
+const VIEW_PADDING = 0.6;
 const BASE_DIE_SCALE_WIDTH = 430;
 const MIN_DIE_SCALE = 0.96;
 const MAX_DIE_SCALE = 1.42;
@@ -39,6 +41,18 @@ function getResponsiveDieScale(width: number, diceCount: number): number {
     MIN_DIE_SCALE,
     MAX_DEFAULT_DIE_SCALE
   );
+}
+
+function getDiceLayout(bounds: DOMRect, dice: RolledDie[]) {
+  const viewWidth = VIEW_HEIGHT * (bounds.width / Math.max(bounds.height, 1));
+  const grid = getDiceGrid(dice);
+  // Keep the entire settled pool, including the die labels, inside the camera.
+  const scale = Math.min(
+    getResponsiveDieScale(bounds.width, dice.length),
+    Math.max(0, viewWidth - 2 * VIEW_PADDING) / (grid.columns * grid.footprint.x),
+    (VIEW_HEIGHT - 2 * VIEW_PADDING) / (grid.rows * grid.footprint.z)
+  );
+  return { grid, scale, viewWidth };
 }
 
 function D20Viewport({ dice, rollToken, onRollComplete }: D20ViewportProps) {
@@ -125,32 +139,22 @@ function D20Viewport({ dice, rollToken, onRollComplete }: D20ViewportProps) {
     scene.add(diceLayer);
 
     host.appendChild(renderer.domElement);
-    let responsiveDieScale = 1;
 
     function resize() {
       const bounds = host.getBoundingClientRect();
       renderer.setSize(bounds.width, bounds.height, false);
-      const aspect = bounds.width / Math.max(bounds.height, 1);
-      const viewWidth = VIEW_HEIGHT * aspect;
+      const { grid, scale, viewWidth } = getDiceLayout(bounds, diceRef.current);
       const animation = animationRef.current;
-      const activeDiceCount = diceRef.current.length || animation.dice.length;
-      responsiveDieScale = getResponsiveDieScale(bounds.width, activeDiceCount);
 
       for (const visual of animation.dice) {
-        const { start, end } = getDiePositions(
-          visual.layoutIndex,
-          visual.layoutTotal,
-          visual.diceSides,
-          responsiveDieScale,
-          {
-            x: visual.startJitterX,
-            z: visual.startJitterZ
-          }
-        );
+        const { start, end } = getDiePositions(visual.layoutIndex, grid, scale, {
+          x: visual.startJitterX,
+          z: visual.startJitterZ
+        });
 
         visual.startPosition.copy(start);
         visual.endPosition.copy(end);
-        visual.root.scale.setScalar(responsiveDieScale);
+        visual.root.scale.setScalar(scale);
 
         if (!animation.rolling) {
           visual.root.position.copy(end);
@@ -175,11 +179,7 @@ function D20Viewport({ dice, rollToken, onRollComplete }: D20ViewportProps) {
 
     function buildRoll(nextDice: RolledDie[], nextRollToken: number, time: number) {
       clearDiceLayer();
-      responsiveDieScale = getResponsiveDieScale(
-        host.getBoundingClientRect().width,
-        nextDice.length
-      );
-      const nextDiceSides = nextDice.map((entry) => entry.sides);
+      const { grid, scale } = getDiceLayout(host.getBoundingClientRect(), nextDice);
 
       const visuals = nextDice.map((die, index) => {
         const spinScale = index < 4 ? 0.58 : 0.7;
@@ -207,16 +207,10 @@ function D20Viewport({ dice, rollToken, onRollComplete }: D20ViewportProps) {
           x: Math.random() * 1.2,
           z: (Math.random() - 0.5) * 1.4
         };
-        const { start, end } = getDiePositions(
-          index,
-          nextDice.length,
-          nextDiceSides,
-          responsiveDieScale,
-          startJitter
-        );
+        const { start, end } = getDiePositions(index, grid, scale, startJitter);
 
         valueLabel.visible = false;
-        root.scale.setScalar(responsiveDieScale);
+        root.scale.setScalar(scale);
         root.position.copy(start);
         shapeData.group.quaternion.copy(createRandomQuaternion());
         root.add(shapeData.group);
@@ -230,8 +224,6 @@ function D20Viewport({ dice, rollToken, onRollComplete }: D20ViewportProps) {
           valueLabel,
           typeLabel,
           layoutIndex: index,
-          layoutTotal: nextDice.length,
-          diceSides: nextDiceSides,
           startJitterX: startJitter.x,
           startJitterZ: startJitter.z,
           startPosition: start,

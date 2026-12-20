@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" fill="none" color="#eeb461">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="currentColor" stop-opacity=".48"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-10Q1-1 7 0 1 1 0 10-1 1-7 0-1-1 0-10Z" fill="currentColor"/>
+    <g id="point" stroke="currentColor">
+      <path d="M-12-23 0-111 12-23 0-34Z"/>
+      <path d="M0-111 12-23 0-34Z" fill="currentColor" opacity=".42"/>
+      <path d="M0-125 4-136 0-147-4-136Z" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <g transform="translate(460 170)">
+    <circle r="160" fill="url(#halo)"/>
+    <g stroke="currentColor" opacity=".56">
+      <circle r="180" stroke-dasharray="1 7" stroke-width="2"/>
+      <circle r="150"/>
+      <circle r="144" stroke-width="6" stroke-dasharray="1 5.283"/>
+      <circle r="136"/>
+      <circle r="98"/>
+      <circle r="92" stroke-dasharray="2 6"/>
+      <circle r="56"/>
+      <path d="M0-136 136 0 0 136-136 0ZM-96-96H96V96H-96Z" opacity=".55"/>
+      <ellipse rx="273" ry="78" transform="rotate(-24)"/>
+      <ellipse rx="231" ry="67" transform="rotate(32)" opacity=".55"/>
+    </g>
+    <g opacity=".8">
+      <use href="#point"/>
+      <use href="#point" transform="rotate(90)"/>
+      <use href="#point" transform="rotate(180)"/>
+      <use href="#point" transform="rotate(270)"/>
+      <path d="M-18-8-56-56-8-18M8-18 56-56 18-8M18 8 56 56 8 18M-8 18-56 56-18 8" stroke="currentColor"/>
+      <use href="#star" transform="scale(2.7)"/>
+    </g>
+    <use href="#star" x="-96" y="-96"/>
+    <use href="#star" x="96" y="-96"/>
+    <use href="#star" x="-96" y="96"/>
+    <use href="#star" x="96" y="96"/>
+  </g>
+
+  <path d="M28 103 111 68 167 91 233 46 258 115 318 139M552 221 612 187 657 228 691 215" stroke="currentColor" opacity=".5"/>
+  <use href="#star" x="111" y="68"/>
+  <use href="#star" x="233" y="46"/>
+  <use href="#star" x="258" y="115"/>
+  <use href="#star" x="212" y="235"/>
+  <use href="#star" x="612" y="187"/>
+  <use href="#star" x="646" y="270"/>
+  <g fill="currentColor">
+    <circle cx="167" cy="91" r="2.5"/>
+    <circle cx="318" cy="139" r="3"/>
+    <circle cx="552" cy="221" r="2.5"/>
+    <circle cx="657" cy="228" r="2"/>
+    <path d="M75 132h1 M198 168h1 M168 249h1 M263 205h1 M292 64h1 M297 266h1 M351 180h1
+             M379 119h1 M508 103h1 M581 147h1 M618 53h1 M656 141h1 M582 299h1"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

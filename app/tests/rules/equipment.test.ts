@@ -1,5 +1,7 @@
 import { characterFixture } from "../fixtures/character";
+import { effectStatus } from "../fixtures/custom-effects";
 import { describe, expect, it } from "vitest";
+import { FEATS } from "../../src/codex/entries/enums";
 import type { ItemRecord } from "../../src/types";
 import {
   createCharacterInventoryItem,
@@ -42,6 +44,47 @@ describe("equipment affects the sheet", () => {
         inventoryItems: setInventoryItemWornStateById(worn.inventoryItems, "chain", false)
       })
     ).toBe(12);
+  });
+  it("applies negative Dexterity unless the character wears heavy armor", () => {
+    const abilities = { ...characterFixture().abilities, DEX: 8 };
+    const ac = (armor?: string) =>
+      getArmorClassForCharacter(
+        characterFixture({
+          abilities,
+          equipment: armor ? [{ name: armor, worn: true, onHand: false }] : []
+        })
+      );
+
+    expect(ac()).toBe(9);
+    expect(ac("Leather Armor")).toBe(10);
+    expect(ac("Scale Mail")).toBe(13);
+    expect(ac("Chain Mail")).toBe(16);
+  });
+  it("caps the full Dexterity modifier at +2 in medium armor, or +3 with mastery and DEX 16", () => {
+    const character = characterFixture({
+      level: 4,
+      xp: 2700,
+      equipment: [{ name: "Scale Mail", worn: true, onHand: false }],
+      statusEntries: [
+        effectStatus("Agility", [{ type: "abilityModifier", ability: "DEX", value: 2 }])
+      ],
+      feats: [
+        {
+          id: "mastery",
+          feat: FEATS.MEDIUM_ARMOR_MASTER,
+          takenAtLevel: 4,
+          source: { type: "manual" },
+          mediumArmorMaster: { ability: "DEX" }
+        }
+      ]
+    });
+    // Medium Armor Master raises the score by 1. Agility only raises the modifier.
+    const dex14 = { ...character.abilities, DEX: 14 };
+    const dex15 = { ...character.abilities, DEX: 15 };
+
+    expect(getArmorClassForCharacter({ ...character, abilities: dex15, feats: [] })).toBe(16);
+    expect(getArmorClassForCharacter({ ...character, abilities: dex14 })).toBe(16);
+    expect(getArmorClassForCharacter({ ...character, abilities: dex15 })).toBe(17);
   });
   it("moves exactly one copy and preserves item properties", () => {
     const inventory = [

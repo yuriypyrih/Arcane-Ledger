@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 194" width="1140" height="194">
+  <title>Arcane Ledger</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .gleam { animation: sweep 8s linear infinite; }
+      .glint { animation: twinkle 8s ease-in-out infinite; }
+    }
+
+    @keyframes sweep {
+      from { transform: translateX(0); }
+      40%, 100% { transform: translateX(1588px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1.2); }
+      7%, 93% { opacity: .48; transform: scale(.62); }
+      30%, 75% { opacity: .86; transform: scale(.92); }
+      54% { opacity: .3; transform: scale(.5); }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="gold" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#FFF1B9"/>
+      <stop offset=".34" stop-color="#F6CF7E"/>
+      <stop offset=".63" stop-color="#EDBD64"/>
+      <stop offset="1" stop-color="#DC9C42"/>
+    </linearGradient>
+
+    <!-- Initials from arcane-ledger.svg. The L is narrower and taller for the title. -->
+    <g id="letters" fill-rule="evenodd">
+      <path transform="translate(2 13.2) scale(.7)" d="M108 8 190 177Q195 187 207 190V194H145V190Q158 186 153 174L100 51 48 175Q44 187 63 190V194H4V190Q19 186 25 174Z"/>
+      <path id="r" transform="translate(155 78.6) scale(.83 .8)" d="M0 88V85Q12 84 12 74V22Q12 13 0 13V10L28 -2H31V18C38 5 47 -2 58 -2C68 -2 74 4 74 12C74 19 70 23 64 23C55 23 54 14 46 14Q38 14 31 29V74Q31 84 47 85V88Z"/>
+      <path transform="translate(224 78.6) scale(.83 .8)" d="M81 64C75 80 61 90 43 90C18 90 0 72 0 46C0 19 20 -2 47 -2C66 -2 80 7 80 18C80 25 76 29 69 29C54 29 62 5 44 5C29 5 20 21 20 40C20 62 32 77 51 77Q68 77 78 62Z"/>
+      <path transform="translate(301 78.6) scale(.83 .8)" d="M54 33V24Q54 5 39 5C20 5 30 29 15 29Q5 29 5 19C5 7 22 -2 42 -2Q73 -2 73 26V67C73 79 78 82 88 75L90 78Q83 90 70 90Q57 90 54 77Q40 90 24 90C10 90 0 82 0 68C0 51 15 45 39 38Z M54 41C33 48 20 52 20 65C20 81 39 85 54 70Z"/>
+      <path transform="translate(382 78.6) scale(.83 .8)" d="M0 88V85Q12 84 12 74V22Q12 13 0 13V10L28 -2H31V13Q47 -2 65 -2C83 -2 92 9 92 30V74Q92 84 104 85V88H62V85Q73 84 73 74V32C73 9 54 3 31 21V74Q31 84 43 85V88Z"/>
+      <path id="e" transform="translate(478 78.6) scale(.83 .8)" d="M20 39C20 61 33 77 52 77Q70 77 81 61L84 64C77 81 63 90 44 90C18 90 0 72 0 46C0 19 19 -2 44 -2Q81 -2 83 39Z M20 32H63C63 14 55 5 43 5Q24 5 20 32Z"/>
+      <path transform="translate(561 -68.12) scale(.625 .92)" d="M100 92Q105 119 124 129Q114 134 114 146V222H172C202 222 223 204 239 167H243L227 236H69V232Q86 228 86 215V146Q86 134 76 129Q95 119 100 92Z"/>
+      <use href="#e" x="248"/>
+      <path transform="translate(806 78.6) scale(.83 .8)" d="M69 4V-15Q69 -24 55 -24V-27L85 -38H88V65Q88 76 101 76V79L72 90H69V78Q57 90 40 90C17 90 0 72 0 47C0 18 21 -2 49 -2Q60 -2 69 4Z M69 24C65 12 58 5 47 5C30 5 21 22 21 42C21 67 34 79 49 79Q61 79 69 70Z"/>
+      <path transform="translate(900 78.6) scale(.83 .8)" d="M93 1 91 13H75Q81 20 81 28C81 46 65 58 43 58L31 57C17 66 23 72 37 72H59C81 72 92 81 92 97C92 117 70 133 39 133C14 133 0 125 0 112Q0 99 19 90C5 85 3 68 23 54C12 50 5 40 5 28C5 10 22 -2 44 -2Q58 -2 69 4Z M44 52C55 52 62 43 62 29C62 13 54 4 43 4C31 4 24 13 24 27C24 43 32 52 44 52Z M26 92C7 107 18 125 45 125C63 125 77 117 77 106Q77 93 55 93Z"/>
+      <use href="#e" x="508"/>
+      <use href="#r" x="911"/>
+    </g>
+    <mask id="letterMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1140" height="194">
+      <use href="#letters" fill="white"/>
+    </mask>
+    <linearGradient id="reflection">
+      <stop stop-color="#FFF8CC" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#FFF8CC" stop-opacity=".14"/>
+      <stop offset=".55" stop-color="#FFF8CC" stop-opacity=".58"/>
+      <stop offset=".7" stop-color="#FFF8CC" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#FFF8CC" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#FFE685" stop-opacity=".75"/>
+      <stop offset=".45" stop-color="#FFB23B" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#FFB23B" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0 -24Q2 -3 18 0Q2 3 0 24Q-2 3 -18 0Q-2 -3 0 -24Z"/>
+    <g id="spark">
+      <rect x="-44" y="-44" width="88" height="88" fill="url(#halo)"/>
+      <use href="#star" fill="#FFF6CE"/>
+    </g>
+  </defs>
+
+  <use href="#letters" y="5" fill="#281308"/>
+  <use href="#letters" y="3" fill="#8F4A14"/>
+  <use href="#letters" y="-1.5" fill="#FFE6A5"/>
+  <use href="#letters" fill="url(#gold)"/>
+
+  <g mask="url(#letterMask)">
+    <g transform="skewX(-22)">
+      <rect class="gleam" x="-362" width="360" height="194" fill="url(#reflection)"/>
+    </g>
+  </g>
+
+  <!-- Stagger the peaks to catch the moving reflection at each letter. -->
+  <g transform="translate(72 107) scale(0.83)">
+    <use href="#star" fill="#EDBD64"/>
+    <use href="#spark" class="glint" style="animation-delay:0.56s"/>
+  </g>
+  <g transform="translate(280 82) scale(0.74)">
+    <use href="#spark" class="glint" style="animation-delay:0.96s"/>
+  </g>
+  <g transform="translate(459 147) scale(0.6)">
+    <use href="#spark" class="glint" style="animation-delay:1.38s"/>
+  </g>
+  <g transform="translate(623.5 49) scale(1.12)">
+    <use href="#spark" class="glint" style="animation-delay:1.63s"/>
+  </g>
+  <g transform="translate(873 53) scale(0.62)">
+    <use href="#spark" class="glint" style="animation-delay:2.13s"/>
+  </g>
+  <g transform="translate(975 143) scale(0.71)">
+    <use href="#spark" class="glint" style="animation-delay:2.41s"/>
+  </g>
+  <g transform="translate(1122 75) scale(0.7)">
+    <use href="#spark" class="glint" style="animation-delay:2.65s"/>
+  </g>
+</svg>

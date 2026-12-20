@@ -16,9 +16,9 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { NavLink, useMatch, useNavigate } from "react-router-dom";
+import arcaneLedgerLogo from "../../../assets/svg/arcane-ledger-small.svg";
 import { requestImmediateCharacterSync } from "../../../characterSync/characterSyncRequests";
 import { requestImmediateLiveEncounterTrackerSync } from "../../../liveEncounterTracker/liveEncounterTrackerSyncRequests";
-import { useIsLazyLoading } from "../../../lib/lazyLoadTracker";
 import { useOnlineStatus } from "../../../lib/useOnlineStatus";
 import { useAppSelector } from "../../../store";
 import type { LiveEncounterTrackerSaveStatus } from "../../../store";
@@ -156,6 +156,7 @@ function getLiveEncounterTrackerSyncBadgeModel(
 
 type PrimaryNavProps = {
   links: NavigationLink[];
+  isLazyLoading: boolean;
   broadLayout: boolean;
   characterSheetId: number | null;
   showBroadLayoutSwitch: boolean;
@@ -166,6 +167,7 @@ type PrimaryNavProps = {
 
 function PrimaryNav({
   links,
+  isLazyLoading,
   broadLayout,
   characterSheetId,
   showBroadLayoutSwitch,
@@ -179,7 +181,6 @@ function PrimaryNav({
     end: true
   });
   const liveEncounterTrackerCampaignId = liveEncounterTrackerMatch?.params.campaignId ?? null;
-  const isLazyLoading = useIsLazyLoading();
   const { status, user, sessionVerified } = useAppSelector((state) => state.auth);
   const activeCharacter = useAppSelector((state) => state.activeCharacterSheet.activeCharacter);
   const isActiveSheetDirty = useAppSelector((state) => state.activeCharacterSheet.dirty);
@@ -267,15 +268,8 @@ function PrimaryNav({
   return (
     <nav className={styles.nav} aria-label="Primary">
       <div className={styles.leftCluster}>
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            isActive ? `${styles.brandLink} ${styles.navLinkActive}` : styles.brandLink
-          }
-          end
-          aria-label="Arcane Ledger home"
-        >
-          <span>Arcane Ledger</span>
+        <NavLink to="/" className={styles.brandLink} end aria-label="Arcane Ledger home">
+          <img src={arcaneLedgerLogo} alt="" width="40" height="40" />
         </NavLink>
         <div className={styles.linkGroup}>
           {visibleLinks.map(({ to, label, icon: Icon }) => (

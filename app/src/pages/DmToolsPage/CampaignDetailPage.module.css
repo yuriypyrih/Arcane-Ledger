@@ -50,7 +50,7 @@
 @media (min-width: 1200px) {
   .notesPanel {
     position: sticky;
-    top: var(--space-section-gap);
+    top: calc(var(--app-header-max-height) + var(--space-section-gap));
   }
 }
 

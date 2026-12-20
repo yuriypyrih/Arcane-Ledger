@@ -5,6 +5,32 @@
   margin: 0 auto;
 }
 
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.34rem;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--theme-surface-panel);
+  color: var(--theme-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  border-color: var(--theme-border-medium);
+  color: var(--theme-text-primary);
+}
+
+.backLink:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+}
+
 .header,
 .note {
   border: 1px solid rgba(75, 47, 29, 0.12);

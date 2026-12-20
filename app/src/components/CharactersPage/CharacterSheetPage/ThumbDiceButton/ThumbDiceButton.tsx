@@ -55,6 +55,10 @@ type DiceRendererPreloadWindow = Window &
     cancelIdleCallback?: (handle: number) => void;
   };
 
+function preloadDiceRenderer() {
+  void preloadD20Viewport().catch(() => undefined);
+}
+
 function buildDiceFormula(selection: DiceSelection, customDiceTerms: CustomDiceTerm[]): string {
   const standardTerms = selectableDice
     .map((sides) => {
@@ -82,7 +86,12 @@ function buildDiceDescription(selection: DiceSelection, customDiceTerms: CustomD
   return terms.length > 0 ? `Selected: ${terms.join(", ")}` : "No dice selected.";
 }
 
-function ThumbDiceButton({ aboveButton }: { aboveButton?: ReactNode }) {
+type ThumbDiceButtonProps = {
+  aboveButton?: ReactNode;
+  preloadRenderer?: boolean;
+};
+
+function ThumbDiceButton({ aboveButton, preloadRenderer = false }: ThumbDiceButtonProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDiceRollerSettingsOpen, setIsDiceRollerSettingsOpen] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
@@ -98,9 +107,7 @@ function ThumbDiceButton({ aboveButton }: { aboveButton?: ReactNode }) {
     selectableDice.reduce((sum, sides) => sum + selection[sides], 0) + customDiceCount;
 
   useEffect(() => {
-    function preloadDiceRenderer() {
-      void preloadD20Viewport().catch(() => undefined);
-    }
+    if (!preloadRenderer) return;
 
     const preloadWindow = window as DiceRendererPreloadWindow;
 
@@ -122,7 +129,7 @@ function ThumbDiceButton({ aboveButton }: { aboveButton?: ReactNode }) {
     return () => {
       window.clearTimeout(timeoutHandle);
     };
-  }, []);
+  }, [preloadRenderer]);
 
   function adjustSelection(sides: DiceSides, delta: 1 | -1) {
     setSelection((currentSelection) => {
@@ -163,6 +170,7 @@ function ThumbDiceButton({ aboveButton }: { aboveButton?: ReactNode }) {
 
   function handleThumbClick() {
     if (!isExpanded) {
+      preloadDiceRenderer();
       setIsExpanded(true);
       return;
     }
@@ -205,7 +213,6 @@ function ThumbDiceButton({ aboveButton }: { aboveButton?: ReactNode }) {
           <div className={styles.dicePanel}>
             <DiceRollerSettingsButton
               actionName="Quick roll"
-              className={styles.settingsButton}
               isOpen={isDiceRollerSettingsOpen}
               ariaLabel="Open dice roller settings"
               onOpenChange={setIsDiceRollerSettingsOpen}
@@ -217,64 +224,53 @@ function ThumbDiceButton({ aboveButton }: { aboveButton?: ReactNode }) {
             </DiceRollerSettingsButton>
             <div className={styles.modeGroup} role="group" aria-label="Quick roll mode">
               {modeOptions.map((option) => (
-                <button
+                <ActionButton
                   key={option.mode}
-                  type="button"
+                  size="sm"
+                  variant={mode === option.mode ? "FILL" : "GHOST"}
                   className={styles.modeButton}
-                  data-active={mode === option.mode}
+                  aria-pressed={mode === option.mode}
                   aria-label={option.ariaLabel}
                   onClick={() => setMode(option.mode)}
                 >
                   {option.label}
-                </button>
+                </ActionButton>
               ))}
             </div>
             <div className={styles.diceGroup} aria-label="Dice pool">
               {selectableDice.map((sides) => (
-                <button
-                  key={sides}
-                  type="button"
-                  className={clsx(styles.dieButton, selection[sides] > 0 && styles.dieButtonActive)}
-                  disabled={!isExpanded}
-                  onClick={() => adjustSelection(sides, 1)}
-                >
-                  <span>d{sides}</span>
+                <div key={sides} className={styles.dieControl}>
+                  <ActionButton
+                    className={styles.dieButton}
+                    variant={selection[sides] > 0 ? "FILL" : "OUTLINE"}
+                    onClick={() => adjustSelection(sides, 1)}
+                  >
+                    d{sides}
+                  </ActionButton>
                   {selection[sides] > 0 ? (
-                    <span
+                    <button
+                      type="button"
                       className={styles.countBadge}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        adjustSelection(sides, -1);
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          adjustSelection(sides, -1);
-                        }
-                      }}
+                      aria-label={`Remove one d${sides}, ${selection[sides]} selected`}
+                      onClick={() => adjustSelection(sides, -1)}
                     >
                       {selection[sides]}
-                    </span>
+                    </button>
                   ) : null}
-                </button>
+                </div>
               ))}
-              <button
-                type="button"
-                className={clsx(
-                  styles.dieButton,
-                  styles.customDieButton,
-                  customDiceCount > 0 && styles.dieButtonActive
-                )}
-                disabled={!isExpanded}
+              <ActionButton
+                className={clsx(styles.dieButton, styles.customDieButton)}
+                variant={customDiceCount > 0 ? "FILL" : "OUTLINE"}
+                trailingBadge={
+                  customDiceCount > 0 ? (
+                    <span className={styles.countBadge}>{customDiceCount}</span>
+                  ) : null
+                }
                 onClick={openCustomModal}
               >
-                <span>Custom Dice</span>
-                {customDiceCount > 0 ? (
-                  <span className={styles.countBadge}>{customDiceCount}</span>
-                ) : null}
-              </button>
+                Custom Dice
+              </ActionButton>
             </div>
           </div>
         </div>
