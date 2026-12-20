@@ -1,0 +1,116 @@
+# Sessions, Live Combat and Table View: v1 design
+
+Status: **agreed for build**. Branch: `feat/sessions-v1`, created from `main`.
+This document replaces the PoC PRD (`session.md`, from `feat/introduce-sessions`) as the source for the v1 build.
+The v1 build is new code on `main`. No PoC code is copied.
+
+## 1. Scope
+
+In scope:
+
+- Game sessions on a campaign: create, edit, cancel, start, end, reschedule.
+- Availability answers with a privacy split.
+- Attendance.
+- Session recaps (logs).
+- Email for new sessions and reschedule proposals, with opt-outs.
+- Sessions page, notification bell, account settings.
+- Live combat tie-in: start and end the existing live encounter tracker from a session, initiative request and GM approval, player "your turn" cue, global initiative roll prompt.
+- Read-only table view and the GM picture control.
+
+Out of scope: GM Vault, gamification, Discord notifications, recurring session rules, native apps.
+
+## 2. Users and roles
+
+- **GM**: the campaign owner (`Campaign.ownerId`). Full control.
+- **Player**: a user who owns a non-deleted character in the campaign's selected party (`Campaign.selectedPartyId`).
+  Membership is derived on each request, never cached and never stored on the campaign.
+- **Outsider**: everyone else. Receives `404 CAMPAIGN_NOT_FOUND`, the same as a missing campaign.
+- A player who calls a GM-only endpoint receives `403 CAMPAIGN_OWNER_REQUIRED`.
+
+If the GM changes the selected party, membership changes at once.
+
+## 3. Privacy rules (server enforced)
+
+| Data | GM | Player |
+|---|---|---|
+| Session list, title, time, status | All | All sessions of the campaign |
+| `recap` | All sessions | Ended sessions only |
+| Availability, names | All players | Own answer only |
+| Availability, totals | Yes | Yes (`yes`, `maybe`, `no` counts) |
+| Attendance, roster | Yes, with correction | No |
+| Own attendance | Yes | Yes (own count only) |
+| Picture library | Yes | No |
+| Shown table picture | Yes | Yes (current picture only) |
+
+The API strips fields by role. The UI never receives hidden data.
+
+## 4. Time
+
+- Session times are stored as UTC instants (`scheduledAt: Date`).
+- Each user has `timeZone` (IANA name) in `User.preferences`. Default `UTC`. The app fills it from the browser and lets the user edit it.
+- Emails show the time in the reader's time zone with a zone label.
+- The Sessions page groups days in the user's time zone.
+
+## 5. Email
+
+- Reuse the Resend sender (`sendAuthEmail`). In non-production, mail is only logged.
+- Two user opt-outs, both default on: `emailNewSession`, `emailReschedule`.
+- Recipients: campaign players with a verified email who did not opt out. The GM is never emailed about their own sessions.
+- One invite per session per scheduled time, claimed atomically before send (`invitedScheduledAt`). A failure is captured to Sentry and never fails the session write.
+- Each mail has a signed one-click unsubscribe link for its type and a link to Account settings.
+- Resend handles bounces and complaints. No custom bounce store in v1.
+
+## 6. Realtime
+
+- Redis pub/sub, one channel (`arcane-ledger:realtime-events`) with topic tags (`campaign:<id>`, `party:<id>`).
+- In-process fallback when Redis is not configured (development and tests).
+- Server-Sent Events to the app: one stream per browser tab, shared by all hooks.
+- Events are hints only. Clients refetch on any event and on reconnect.
+
+## 7. Rate limits (Redis-backed)
+
+| Action | Limit |
+|---|---|
+| Session create/edit/cancel/reschedule | 60 per 15 min per user |
+| Availability vote, hide/unhide | 60 per 5 min per user |
+| Table picture writes | 30 per min per campaign |
+| Event stream connects | 30 per min per user |
+| Open event streams | 5 per user |
+| Reschedule proposal | 1 per 60 s per session |
+
+Limits fall back to an in-memory store when Redis is absent (development only).
+
+## 8. Pictures
+
+- https links only. The server checks the URL format: https, length, no credentials. The server never fetches the link.
+- The UI shows the host name to the GM and states that the host sees viewer IP addresses.
+- Images load with `referrerPolicy="no-referrer"`.
+- A saved library of up to 30 links per campaign, GM-only.
+- The table view receives only the picture that is shown now.
+
+## 9. Behavior decisions
+
+- One-off sessions only. Optional "add one week" shortcut on create.
+- Player initiative roll reuses the character sheet roll pipeline, so class-feature advantage matches the sheet.
+- A player with no rolled initiative gets a global prompt on any page of the app.
+- A player sees a "your turn" cue on their own device when their turn starts.
+- Ending a session clears the live encounter that was started during it and broadcasts the change.
+- Start and end are idempotent. One live session per campaign (database partial unique index).
+
+## 10. Data model (planned)
+
+- `GameSession` collection: `campaignId`, `title`, `scheduledAt`, `durationMinutes`, `status` (`planned|live|ended|cancelled`), `recap`, `linkedEncounterIds`, `availability` (`[{userId, answer}]`), `attendedUserIds`, `hiddenByUserIds`, `rescheduleProposal`, `invitedScheduledAt`, `recapReminderDismissedAt`, `revision`, timestamps.
+- `Campaign` additions: `tablePicture` (current), `tablePictureLibrary` (max 30).
+- `User.preferences` additions: `timeZone`, `emailNewSession`, `emailReschedule`.
+
+## 11. Build milestones
+
+1. **Server base**: Redis config and event bus, Redis-backed rate limit store and policies, campaign membership service, time zone preference. (This milestone.)
+2. **Sessions**: model, service, controller, routes, lifecycle, availability, attendance, recaps.
+3. **Email**: invite, reschedule, opt-outs, signed unsubscribe.
+4. **App**: Sessions page, bell, account settings, campaign tabs.
+5. **Live combat tie-in**: session start/end and tracker linkage, initiative request and approval, global roll prompt, your-turn cue.
+6. **Table view and pictures**: read-only view, layouts, picture control and library.
+7. **Verification**: focused server/app tests and two-account browser journeys.
+
+Tests for the new flows are approved as part of this work (section 7 of the plan).

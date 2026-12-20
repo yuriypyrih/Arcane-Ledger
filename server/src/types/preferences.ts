@@ -13,6 +13,7 @@ export type UserPreferences = {
   diceRollerBehavior: DiceRollerBehaviorPreference;
   broadLayout: boolean;
   themeMode: ThemeModePreference;
+  timeZone: string;
 };
 
 export type UserPreferencesEnvelope = {

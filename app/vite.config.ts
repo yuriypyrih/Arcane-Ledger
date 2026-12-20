@@ -15,7 +15,12 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    port: 5174
+    port: 5174,
+    // Docker or network drives on Windows do not send file events. Poll then.
+    watch:
+      process.env.VITE_USE_POLLING === "true" || process.env.CHOKIDAR_USEPOLLING === "true"
+        ? { usePolling: true, interval: 300 }
+        : undefined
   },
   preview: {
     host: "0.0.0.0",

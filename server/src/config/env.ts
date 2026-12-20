@@ -76,6 +76,7 @@ export type AppConfig = {
   mongoUsername: string;
   mongoPassword: string;
   dbName: string;
+  redisUrl: string;
   corsAllowedOrigins: string[];
   frontendUrl: string;
   jwtSecret: string;
@@ -118,6 +119,7 @@ export function getAppConfig(): AppConfig {
     mongoUsername: process.env.MONGO_INITDB_ROOT_USERNAME ?? "",
     mongoPassword: process.env.MONGO_INITDB_ROOT_PASSWORD ?? "",
     dbName: DATABASE_NAME,
+    redisUrl: process.env.REDIS_URL?.trim() ?? "",
     corsAllowedOrigins: parseCommaSeparatedList(process.env.CORS_ALLOWED_ORIGINS),
     frontendUrl: process.env.FRONTEND_URL ?? DEFAULT_FRONTEND_URL,
     jwtSecret: process.env.JWT_SECRET ?? "",

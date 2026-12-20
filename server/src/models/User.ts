@@ -50,6 +50,12 @@ const userPreferencesSchema = new Schema<UserPreferences>(
       enum: [...THEME_MODE_PREFERENCES],
       default: defaultUserPreferences.themeMode,
       required: true
+    },
+    timeZone: {
+      type: String,
+      default: defaultUserPreferences.timeZone,
+      required: true,
+      trim: true
     }
   },
   {
