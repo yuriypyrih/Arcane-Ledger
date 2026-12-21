@@ -109,7 +109,7 @@ it("limits the library to 30 pictures", async () => {
 
 it("lists the initiative order for any member with no numbers", async () => {
   const idle = await player.get(table()).expect(200);
-  expect(idle.body.combat).toBeNull();
+  expect(idle.body.tracker).toBeNull();
   expect(idle.body.session).toBeNull();
 
   const session = await gm.post(`/api/v1/campaigns/${campaignId}/sessions`).send({ title: "Table night", scheduledAt: "2030-06-01T18:00:00.000Z" }).expect(201);
@@ -136,7 +136,15 @@ it("lists the initiative order for any member with no numbers", async () => {
 
   const view = await player.get(table()).expect(200);
   expect(view.body.session).toEqual(expect.objectContaining({ title: "Table night" }));
-  expect(view.body.combat.round).toBe(3);
-  expect(view.body.combat.order).toEqual([expect.objectContaining({ kind: "player", active: true })]);
-  expect(JSON.stringify(view.body.combat)).not.toMatch(/hitPoints|armorClass/i);
+  // A character sheet only knows its party, so the same view opens by party id.
+  const partyId = String((await Campaign.findById(campaignId).lean())?.selectedPartyId);
+  const byParty = await player.get(`/api/v1/campaigns/${partyId}/table`).expect(200);
+  expect(byParty.body.campaign.id).toBe(campaignId);
+  await outsider.get(`/api/v1/campaigns/${partyId}/table`).expect(404);
+
+  expect(view.body.tracker.roundNumber).toBe(3);
+  expect(view.body.tracker.activeParticipantId).toBe(ref.participantId);
+  expect(view.body.tracker.initiativeOrder).toEqual([expect.objectContaining({ kind: "party-member" })]);
+  // Fields the GM never shares players stay off the wire.
+  expect(JSON.stringify(view.body)).not.toMatch(/sessionNotes|gmNotes|dmDescription/);
 });

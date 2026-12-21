@@ -131,75 +131,45 @@ export async function setShownPicture(options: { campaignId: string; userId: str
   return getPictureLibrary(options);
 }
 
-type TableEntry = {
-  participantId: string;
-  kind: "player" | "creature" | "companion";
-  name: string;
-  detail: string | null;
-  active: boolean;
-  status: string | null;
-};
-
 /**
- * Everything the read-only table view needs, for any member. Creature health follows the
- * campaign's visibility settings: a status label only when the GM allows it, never numbers.
+ * A character sheet only knows its party, so the table view also opens with a party id. That
+ * resolves to the party's campaign with the most recent live encounter (or its selected party).
  */
+async function resolveTableCampaignId(id: string) {
+  if (!OBJECT_ID_PATTERN.test(id) || (await Campaign.exists({ _id: id }))) {
+    return id;
+  }
+
+  const byEncounter = await Campaign.findOne({ "liveEncounterTracker.partyGroupId": id })
+    .sort({ "liveEncounterTracker.updatedAt": -1 })
+    .select("_id")
+    .lean()
+    .exec();
+  const campaign =
+    byEncounter ??
+    (await Campaign.findOne({ selectedPartyId: id }).sort({ updatedAt: -1 }).select("_id").lean().exec());
+
+  return campaign ? campaign._id.toString() : id;
+}
+
 export async function getTableView(options: { campaignId: string; userId: string }) {
-  const { campaign, viewerRole } = await loadCampaignFor(options.campaignId, options.userId, "player");
+  const { campaign, viewerRole } = await loadCampaignFor(
+    await resolveTableCampaignId(options.campaignId),
+    options.userId,
+    "player"
+  );
   const liveSession = await GameSession.findOne({ campaignId: campaign._id, status: "live" })
     .select("title")
     .lean()
     .exec();
+  // The same projection players already get: creature numbers and defenses only where the GM allows it.
   const tracker = await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign);
-  let combat: { round: number; order: TableEntry[] } | null = null;
-
-  if (tracker && tracker.status.state === "valid") {
-    combat = {
-      round: tracker.roundNumber,
-      order: tracker.initiativeOrder.map((participant): TableEntry => {
-        const active = participant.participantId === tracker.activeParticipantId;
-
-        if (participant.kind === "creature") {
-          const creature = participant.creature as { name?: string; vitalityStatusLabel?: string };
-
-          return {
-            participantId: participant.participantId,
-            kind: "creature",
-            name: creature.name ?? "Creature",
-            detail: null,
-            active,
-            status: creature.vitalityStatusLabel ?? null
-          };
-        }
-
-        if (participant.kind === "party-companion") {
-          return {
-            participantId: participant.participantId,
-            kind: "companion",
-            name: participant.companion?.name ?? "Companion",
-            detail: participant.summary?.name ?? null,
-            active,
-            status: null
-          };
-        }
-
-        return {
-          participantId: participant.participantId,
-          kind: "player",
-          name: participant.summary?.name ?? "Character",
-          detail: participant.user?.nickname ?? null,
-          active,
-          status: null
-        };
-      })
-    };
-  }
 
   return {
     campaign: { id: campaign._id.toString(), name: campaign.name },
     viewerRole,
     session: liveSession ? { id: liveSession._id.toString(), title: liveSession.title } : null,
     picture: toCurrentPicture(campaign.tablePicture),
-    combat
+    tracker
   };
 }

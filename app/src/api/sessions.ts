@@ -1,3 +1,4 @@
+import type { CampaignLiveEncounterTrackerRecord } from "./campaigns";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut, type ApiRequestOptions } from "./client";
 
 export type SessionRole = "owner" | "player";
@@ -246,21 +247,12 @@ export type PictureLibrary = {
   library: TablePicture[];
 };
 
-export type TableViewEntry = {
-  participantId: string;
-  kind: "player" | "creature" | "companion";
-  name: string;
-  detail: string | null;
-  active: boolean;
-  status: string | null;
-};
-
 export type TableViewData = {
   campaign: { id: string; name: string };
   viewerRole: SessionRole;
   session: { id: string; title: string } | null;
   picture: TablePicture | null;
-  combat: { round: number; order: TableViewEntry[] } | null;
+  tracker: CampaignLiveEncounterTrackerRecord | null;
 };
 
 const tablePath = (campaignId: string) => `/campaigns/${campaignId}/table`;
