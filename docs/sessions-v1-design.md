@@ -112,6 +112,12 @@ Limits fall back to an in-memory store when Redis is absent (development only).
 - Picture links must be https, at most 2048 characters, with no spaces or credentials, and must use a public website name: IP addresses, `localhost`, single-label hosts and local suffixes (`.local`, `.internal`, `.lan` and similar) are rejected. The server never fetches the link, so these rules protect the people viewing it.
 - Saving a link adds it to the campaign's library (30 at most, GM only). Showing a picture copies that one entry to `tablePicture`, so players only ever receive the current picture. Deleting the shown picture takes it off the table.
 - The table view lists the initiative order with names, the active turn and creature health as a status label only, following the campaign's visibility settings. It never sends hit point numbers.
+- Ported from `origin/feat/introduce-sessions` (milestone 6b): GM turn controls with server-side turn rules, packs that share one turn, quick damage, creature pictures, resistance/immunity editing with per-entry reveal, creature types with numbered linked copies, encounter reset, the character-sheet initiative prompt and live party panel, and a player re-roll that waits for GM approval. Not ported: GM Vault, the tabbed campaign page, the extra table layouts, the origin's own table picture feature (ours replaces it), and its sessions UI.
+- That branch's event bus is an adapter onto `publishSessionChanged`, and its client hooks (`useCampaignEvents`, `usePartyEvents`) ride on the sessions event stream. Every event is a hint to refetch, so the hooks report all changes as "connected".
+- A player's first initiative roll goes straight into the tracker order and closes the GM's roll request. A later roll is stored as `pendingInitiative` and the GM approves or denies it on the tracker card. This replaces milestone 5's "GM approves every roll" rule.
+- The character sheet shows its own roll prompt, so the global roll prompt hides on character sheet pages.
+- `/table/:id` accepts a campaign id or a party id, because the character sheet only knows its party.
+- Not verified in a browser: the sheet's initiative prompt and party panel, re-roll approval on a tracker card, creature type linking in the encounter builder, and the resistance editor.
 - Open review item: third-party images expose viewers' IP addresses to the image host. Privacy and Security should review this before release.
 - Ending a session pre-fills attendance from the players who answered "yes" and are still in the party. The GM corrects it afterwards.
 

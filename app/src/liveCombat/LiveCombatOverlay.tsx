@@ -1,6 +1,6 @@
 import { Dices, Swords } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { submitInitiative } from "../api";
 import { useSessionEvents } from "../pages/SessionsPage/sessionEvents";
 import { useAppSelector } from "../store";
@@ -24,6 +24,7 @@ async function findLocalSheetId(remoteCharacterId: string): Promise<number | nul
  */
 function LiveCombatOverlay() {
   const navigate = useNavigate();
+  const onCharacterSheet = /^\/characters\/(?!new(?:\/|$))[^/]+/.test(useLocation().pathname);
   const authStatus = useAppSelector((state) => state.auth.status);
   const sessionVerified = useAppSelector((state) => state.auth.sessionVerified);
   const enabled = authStatus === "authenticated" && sessionVerified;
@@ -43,7 +44,8 @@ function LiveCombatOverlay() {
 
   useSessionEvents(() => void refreshMyCombat(), enabled);
 
-  const prompt = prompts[0] ?? null;
+  // A character sheet shows its own roll prompt, so this one would be a second pop-up.
+  const prompt = onCharacterSheet ? null : (prompts[0] ?? null);
   const turn = yourTurn[0] ?? null;
   const turnKey = useMemo(
     () => (turn ? `${turn.campaignId}:${turn.characterId}:${turn.round}` : null),

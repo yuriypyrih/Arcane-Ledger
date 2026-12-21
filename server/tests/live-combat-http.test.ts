@@ -83,7 +83,7 @@ it("starts an encounter only from a live session and asks each player for initia
   expect((await gm.get("/api/v1/sessions/combat").expect(200)).body.prompts).toEqual([]);
 });
 
-it("keeps rolls private, validates totals, and needs GM approval", async () => {
+it("applies a first roll to the tracker, keeps rolls private and validates totals", async () => {
   await playerOne.put(`${combat()}/initiative/${characterOne}`).send({ total: 3.5 }).expect(400);
   await playerOne.put(`${combat()}/initiative/${characterOne}`).send({ total: 500 }).expect(400);
   // A player cannot roll for somebody else's character.
@@ -91,16 +91,19 @@ it("keeps rolls private, validates totals, and needs GM approval", async () => {
   await playerOne.put(`${combat()}/initiative/${other}`).send({ total: 10 }).expect(409);
 
   const submitted = await playerOne.put(`${combat()}/initiative/${characterOne}`).send({ total: 17 }).expect(200);
-  expect(submitted.body.requests[0]).toEqual(expect.objectContaining({ status: "submitted", total: 17 }));
-  // No longer prompted once submitted, and player two cannot see the number.
+  // The first roll is applied at once, so the request is closed.
+  expect(submitted.body.requests[0]).toEqual(expect.objectContaining({ status: "approved", total: 17 }));
+  const live = (await gm.get(`/api/v1/campaigns/${campaignId}`).expect(200)).body.campaign.liveEncounterTracker;
+  const inOrder = live.initiativeOrder.find((entry: { characterId?: string }) => entry.characterId === characterOne);
+  expect(inOrder.initiative).toBe(17);
+  // No longer prompted once submitted, and player two cannot see the number in the roll list.
   expect((await playerOne.get("/api/v1/sessions/combat")).body.prompts).toEqual([]);
-  expect(JSON.stringify((await playerTwo.get(`${combat()}/initiative`)).body)).not.toContain("17");
+  const otherView = (await playerTwo.get(`${combat()}/initiative`)).body.requests as Array<{ total: number | null }>;
+  expect(otherView.every((request) => request.total === null)).toBe(true);
 
   await playerOne.post(`${combat()}/initiative/${characterOne}/approve`).send({}).expect(403);
   // The GM cannot approve a roll that was never submitted unless they enter the number.
   await gm.post(`${combat()}/initiative/${other}/approve`).send({}).expect(409);
-  const approved = await gm.post(`${combat()}/initiative/${characterOne}/approve`).send({ total: 18 }).expect(200);
-  expect(approved.body.requests[0]).toEqual(expect.objectContaining({ status: "approved", total: 18 }));
   const gmOverride = await gm.post(`${combat()}/initiative/${other}/approve`).send({ total: 9 }).expect(200);
   expect(gmOverride.body.requests.map((entry: { status: string }) => entry.status)).toEqual(["approved", "approved"]);
 });
@@ -124,7 +127,9 @@ it("keeps initiative data through GM tracker edits and clears the encounter when
 
   // Once a character is in the initiative order it is no longer in the party list.
   // It must still count as "your turn" for its owner, and only for its owner.
-  const ref = live.partyMembers.find((member: { characterId: string }) => member.characterId === characterOne);
+  const ref = [...live.partyMembers, ...live.initiativeOrder].find(
+    (member: { characterId: string }) => member.characterId === characterOne
+  );
   await gm
     .patch(`/api/v1/campaigns/${campaignId}/live-encounter`)
     .send({

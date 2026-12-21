@@ -158,6 +158,13 @@
   padding: 0 0.82rem;
 }
 
+/* Dense toolbars: GM screens that carry many controls at once. */
+.sizeXS {
+  min-height: 30px;
+  padding: 0 0.62rem;
+  font-size: 0.84rem;
+}
+
 .fullWidth {
   width: 100%;
 }
@@ -175,6 +182,10 @@
 
 .sizeSM.iconOnly {
   min-width: 36px;
+}
+
+.sizeXS.iconOnly {
+  min-width: 30px;
 }
 
 .content {

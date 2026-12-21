@@ -10,6 +10,7 @@ import { User } from "../models/User.js";
 import { startCampaignLiveEncounterTracker } from "./campaignLiveEncounterTrackerService.js";
 import { assertCampaignRole, type CampaignMembershipRole } from "./campaignMembershipService.js";
 import { OBJECT_ID_PATTERN, assertSessionBody } from "./gameSessionInput.js";
+import { submitMemberLiveEncounterInitiative } from "./liveEncounterPlayerInitiativeService.js";
 import { publishSessionChanged } from "./sessionRealtime.js";
 
 const MIN_INITIATIVE_TOTAL = -20;
@@ -179,7 +180,11 @@ export async function requestInitiative(options: { campaignId: string; userId: s
   return getInitiativeBoard(options);
 }
 
-/** A player submits the total they rolled. The GM still has to approve it. */
+/**
+ * A player submits the total they rolled. A first roll goes straight into the initiative order
+ * (the GM can still correct it in the tracker). A later roll is only a request: the tracker shows
+ * it on the character's card and the GM approves or denies it there.
+ */
 export async function submitInitiative(options: {
   campaignId: string;
   userId: string;
@@ -189,7 +194,7 @@ export async function submitInitiative(options: {
   assertId(options.characterId, "Character id");
 
   const total = normalizeInitiativeTotal(assertSessionBody(options.payload).total);
-  const { campaignObjectId } = await loadCampaign(options.campaignId, options.userId, "player");
+  const { campaign, campaignObjectId } = await loadCampaign(options.campaignId, options.userId, "player");
   const result = await Campaign.updateOne(
     {
       _id: campaignObjectId,
@@ -212,6 +217,17 @@ export async function submitInitiative(options: {
 
   if (result.matchedCount === 0) {
     invalidState("Initiative is not requested for this character.", "INITIATIVE_NOT_REQUESTED");
+  }
+
+  const partyGroupId = campaign.liveEncounterTracker?.partyGroupId;
+
+  if (partyGroupId) {
+    // Applies the roll (or stores a re-roll for GM approval) and closes the request on a first roll.
+    await submitMemberLiveEncounterInitiative({
+      ownerId: new Types.ObjectId(options.userId),
+      partyGroupId: partyGroupId.toString(),
+      payload: { characterId: options.characterId, initiative: total }
+    });
   }
 
   await publishSessionChanged(campaignObjectId);
