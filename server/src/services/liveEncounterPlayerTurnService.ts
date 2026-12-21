@@ -223,7 +223,7 @@ export async function updateMemberVisibleCampaignLiveEncounterTrackerTurn(option
         return {
           partyGroupId: options.partyGroupId,
           liveEncounterTracker:
-            await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign),
+            await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign, options.ownerId),
           turnUpdated: false
         };
       }
@@ -251,7 +251,7 @@ export async function updateMemberVisibleCampaignLiveEncounterTrackerTurn(option
       return {
         partyGroupId: options.partyGroupId,
         liveEncounterTracker:
-          await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign),
+          await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign, options.ownerId),
         turnUpdated: false
       };
     }
@@ -294,7 +294,7 @@ export async function updateMemberVisibleCampaignLiveEncounterTrackerTurn(option
     return {
       partyGroupId: options.partyGroupId,
       liveEncounterTracker:
-        await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(updatedCampaign),
+        await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(updatedCampaign, options.ownerId),
       turnUpdated: true
     };
   }
@@ -304,7 +304,7 @@ export async function updateMemberVisibleCampaignLiveEncounterTrackerTurn(option
   return {
     partyGroupId: options.partyGroupId,
     liveEncounterTracker: latestCampaign
-      ? await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(latestCampaign)
+      ? await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(latestCampaign, options.ownerId)
       : null,
     turnUpdated: false
   };

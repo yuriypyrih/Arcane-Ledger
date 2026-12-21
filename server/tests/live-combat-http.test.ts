@@ -101,6 +101,20 @@ it("applies a first roll to the tracker, keeps rolls private and validates total
   const otherView = (await playerTwo.get(`${combat()}/initiative`)).body.requests as Array<{ total: number | null }>;
   expect(otherView.every((request) => request.total === null)).toBe(true);
 
+  // A re-roll waits for the GM. Only the roller and the GM see that it is waiting.
+  const partyId = String((await Campaign.findById(campaignId).lean())?.selectedPartyId);
+  const reroll = await playerOne
+    .patch(`/api/v1/party-groups/${partyId}/live-encounter/initiative`)
+    .send({ characterId: characterOne, initiative: 20 })
+    .expect(200);
+  expect(reroll.body.requested).toBe(true);
+  const pendingOf = (body: { liveEncounterTracker: { initiativeOrder: Array<{ characterId?: string; pendingInitiative?: number | null }> } }) =>
+    body.liveEncounterTracker.initiativeOrder.find((entry) => entry.characterId === characterOne)?.pendingInitiative ?? null;
+  expect(pendingOf((await playerOne.get(`/api/v1/party-groups/${partyId}/live-encounter`)).body)).toBe(20);
+  expect(pendingOf((await playerTwo.get(`/api/v1/party-groups/${partyId}/live-encounter`)).body)).toBeNull();
+  expect(JSON.stringify((await playerTwo.get(`/api/v1/campaigns/${campaignId}/table`)).body)).not.toContain('"pendingInitiative":20');
+  expect(pendingOf({ liveEncounterTracker: (await gm.get(`/api/v1/campaigns/${campaignId}`)).body.campaign.liveEncounterTracker })).toBe(20);
+
   await playerOne.post(`${combat()}/initiative/${characterOne}/approve`).send({}).expect(403);
   // The GM cannot approve a roll that was never submitted unless they enter the number.
   await gm.post(`${combat()}/initiative/${other}/approve`).send({}).expect(409);

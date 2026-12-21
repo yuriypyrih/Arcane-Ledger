@@ -163,7 +163,7 @@ export async function getTableView(options: { campaignId: string; userId: string
     .lean()
     .exec();
   // The same projection players already get: creature numbers and defenses only where the GM allows it.
-  const tracker = await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign);
+  const tracker = await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign, options.userId);
 
   return {
     campaign: { id: campaign._id.toString(), name: campaign.name },

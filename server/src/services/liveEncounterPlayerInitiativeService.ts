@@ -144,7 +144,7 @@ export async function submitMemberLiveEncounterInitiative(options: {
       return {
         partyGroupId: options.partyGroupId,
         liveEncounterTracker:
-          await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(requested),
+          await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(requested, options.ownerId),
         initiativeUpdated: false,
         requested: true
       };
@@ -204,7 +204,7 @@ export async function submitMemberLiveEncounterInitiative(options: {
     return {
       partyGroupId: options.partyGroupId,
       liveEncounterTracker:
-        await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(updatedCampaign),
+        await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(updatedCampaign, options.ownerId),
       initiativeUpdated: true,
       requested: false
     };

@@ -672,16 +672,32 @@ function toPlayerVisibleLiveEncounterCreatureParticipant(
   };
 }
 
+/**
+ * A re-roll that waits for the GM is the roller's own business: other players should not see
+ * that someone asked to change their initiative. Without a known viewer nobody sees it.
+ */
 function toPlayerVisibleLiveEncounterParticipant(
-  participant: CampaignLiveEncounterTrackerParticipantRecord
+  participant: CampaignLiveEncounterTrackerParticipantRecord,
+  viewerUserId: string | null
 ): CampaignLiveEncounterTrackerParticipantRecord {
-  return participant.kind === "creature"
-    ? toPlayerVisibleLiveEncounterCreatureParticipant(participant)
-    : participant;
+  if (participant.kind === "creature") {
+    return toPlayerVisibleLiveEncounterCreatureParticipant(participant);
+  }
+
+  if (
+    participant.kind === "party-member" &&
+    participant.pendingInitiative != null &&
+    participant.ownerId !== viewerUserId
+  ) {
+    return { ...participant, pendingInitiative: null };
+  }
+
+  return participant;
 }
 
 function toPlayerVisibleLiveEncounterTrackerDetailRecord(
-  tracker: CampaignLiveEncounterTrackerDetailRecord
+  tracker: CampaignLiveEncounterTrackerDetailRecord,
+  viewerUserId: string | null
 ): CampaignLiveEncounterTrackerDetailRecord {
   if (tracker.status.state !== "valid") {
     return tracker;
@@ -689,17 +705,26 @@ function toPlayerVisibleLiveEncounterTrackerDetailRecord(
 
   return {
     ...tracker,
+    partyMembers: tracker.partyMembers.map((participant) =>
+      toPlayerVisibleLiveEncounterParticipant(participant, viewerUserId)
+    ) as typeof tracker.partyMembers,
     creatures: tracker.creatures.map(toPlayerVisibleLiveEncounterCreatureParticipant),
-    initiativeOrder: tracker.initiativeOrder.map(toPlayerVisibleLiveEncounterParticipant)
+    initiativeOrder: tracker.initiativeOrder.map((participant) =>
+      toPlayerVisibleLiveEncounterParticipant(participant, viewerUserId)
+    )
   };
 }
 
+/** `viewerUserId` is the signed-in member: they keep seeing their own waiting re-roll. */
 export async function toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(
-  campaign: CampaignSource
+  campaign: CampaignSource,
+  viewerUserId?: Types.ObjectId | string | null
 ): Promise<CampaignLiveEncounterTrackerDetailRecord | null> {
   const tracker = await toCampaignLiveEncounterTrackerDetailRecord(campaign);
 
-  return tracker ? toPlayerVisibleLiveEncounterTrackerDetailRecord(tracker) : null;
+  return tracker
+    ? toPlayerVisibleLiveEncounterTrackerDetailRecord(tracker, viewerUserId?.toString() ?? null)
+    : null;
 }
 
 export async function createReconciledCampaignLiveEncounterTrackerSnapshot(
