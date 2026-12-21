@@ -16,6 +16,7 @@ import styles from "./App.module.css";
 const LEGACY_NETLIFY_HOSTNAME = "arcane-ledger.netlify.app";
 const ARCANE_LEDGER_HOME_URL = "https://arcane-ledger.com";
 
+const TablePage = lazyWithTrackedLoad(() => import("./pages/TablePage/TablePage"));
 const SessionsPage = lazyWithTrackedLoad(() => import("./pages/SessionsPage/SessionsPage"));
 const AccountPage = lazyWithTrackedLoad(() => import("./pages/AuthPages/AccountPage"));
 const AdministrationPage = lazyWithTrackedLoad(
@@ -138,6 +139,7 @@ function App() {
       <AppUpdateGate />
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
+          <Route path="/table/:campaignId" element={<TablePage />} />
           <Route element={<AppShell />}>
             <Route path="/account" element={<AccountPage />} />
             <Route path="/administration" element={<AdministrationPage />} />

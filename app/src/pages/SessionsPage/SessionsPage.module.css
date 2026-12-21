@@ -442,3 +442,20 @@
 .totalInput:disabled {
   background: #f1e4d5;
 }
+.pictureInput,
+.pictureTitle {
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.25);
+  border-radius: 8px;
+  color: #24150f;
+  font: inherit;
+  min-height: 40px;
+  padding: 0 0.6rem;
+}
+.pictureInput {
+  flex: 2 1 12rem;
+}
+.pictureTitle {
+  flex: 1 1 8rem;
+}
+.cardMain > a.secondaryButton { justify-self: start; }

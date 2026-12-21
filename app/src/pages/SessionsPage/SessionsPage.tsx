@@ -26,6 +26,7 @@ import {
 } from "../../api";
 import { useAppSelector } from "../../store";
 import LiveCombatPanel from "./LiveCombatPanel";
+import TablePicturePanel from "./TablePicturePanel";
 import { EndSessionDialog, RecapDialog, SessionFormDialog } from "./SessionDialogs";
 import { formatDuration, formatSessionTime, useSessionTimeZone } from "./sessionFormat";
 import { useCampaignSessions } from "./useCampaignSessions";
@@ -369,10 +370,16 @@ function SessionsPage() {
               ) : null}
             </>
           ) : null}
+          {entry.status === "live" ? (
+            <Link className={styles.secondaryButton} to={`/table/${campaign!.id}`}>
+              Open table view
+            </Link>
+          ) : null}
           {entry.status === "live" && entry.viewerRole === "owner" ? (
             <>
               <p className={styles.small}>{entry.availability.answers.length} players</p>
               <LiveCombatPanel campaignId={campaign!.id} sessionId={entry.id} />
+              <TablePicturePanel campaignId={campaign!.id} />
             </>
           ) : null}
         </div>

@@ -2,13 +2,15 @@ import { Dices, Swords } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { submitInitiative } from "../api";
-import { loadCharacters } from "../pages/CharactersPage/storage";
 import { useSessionEvents } from "../pages/SessionsPage/sessionEvents";
 import { useAppSelector } from "../store";
 import { clearMyCombat, refreshMyCombat, useMyCombat } from "./combatStore";
 import styles from "./LiveCombatOverlay.module.css";
 
-function findLocalSheetId(remoteCharacterId: string): number | null {
+// Loaded on demand: the character storage module pulls in the whole codex, which must stay
+// out of the main bundle that every page downloads.
+async function findLocalSheetId(remoteCharacterId: string): Promise<number | null> {
+  const { loadCharacters } = await import("../pages/CharactersPage/storage");
   const match = loadCharacters().find(
     (character) => character.storageMetadata?.sync?.remoteId === remoteCharacterId
   );
@@ -70,12 +72,12 @@ function LiveCombatOverlay() {
     return null;
   }
 
-  function openSheet() {
+  async function openSheet() {
     if (!prompt) {
       return;
     }
 
-    const localId = findLocalSheetId(prompt.characterId);
+    const localId = await findLocalSheetId(prompt.characterId);
 
     if (localId === null) {
       setPromptError("This character is not on this device yet. Open the Characters page first.");
@@ -141,7 +143,7 @@ function LiveCombatOverlay() {
             Initiative on the character sheet and your result is sent to the GM for approval.
             {prompts.length > 1 ? ` (${prompts.length} characters waiting)` : ""}
           </p>
-          <button type="button" className={styles.primary} onClick={openSheet}>
+          <button type="button" className={styles.primary} onClick={() => void openSheet()}>
             <Dices size={18} aria-hidden="true" /> Open character sheet
           </button>
           <div className={styles.manualRow}>

@@ -1,4 +1,4 @@
-import { apiGet, apiPatch, apiPost, apiPut, type ApiRequestOptions } from "./client";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut, type ApiRequestOptions } from "./client";
 
 export type SessionRole = "owner" | "player";
 export type SessionStatus = "planned" | "live" | "ended" | "cancelled";
@@ -236,4 +236,59 @@ export function approveInitiative(
 
 export function approveAllInitiative(campaignId: string, options?: ApiRequestOptions) {
   return apiPost<InitiativeBoard>(`${combatPath(campaignId)}/initiative/approve-all`, {}, options);
+}
+
+export type TablePicture = { id: string; url: string; title: string; host: string };
+
+export type PictureLibrary = {
+  max: number;
+  current: TablePicture | null;
+  library: TablePicture[];
+};
+
+export type TableViewEntry = {
+  participantId: string;
+  kind: "player" | "creature" | "companion";
+  name: string;
+  detail: string | null;
+  active: boolean;
+  status: string | null;
+};
+
+export type TableViewData = {
+  campaign: { id: string; name: string };
+  viewerRole: SessionRole;
+  session: { id: string; title: string } | null;
+  picture: TablePicture | null;
+  combat: { round: number; order: TableViewEntry[] } | null;
+};
+
+const tablePath = (campaignId: string) => `/campaigns/${campaignId}/table`;
+
+export function getTableView(campaignId: string, options?: ApiRequestOptions) {
+  return apiGet<TableViewData>(tablePath(campaignId), options);
+}
+
+export function getPictureLibrary(campaignId: string, options?: ApiRequestOptions) {
+  return apiGet<PictureLibrary>(`${tablePath(campaignId)}/pictures`, options);
+}
+
+export function addTablePicture(
+  campaignId: string,
+  input: { url: string; title: string },
+  options?: ApiRequestOptions
+) {
+  return apiPost<PictureLibrary>(`${tablePath(campaignId)}/pictures`, input, options);
+}
+
+export function removeTablePicture(campaignId: string, pictureId: string, options?: ApiRequestOptions) {
+  return apiDelete<PictureLibrary>(`${tablePath(campaignId)}/pictures/${pictureId}`, options);
+}
+
+export function showTablePicture(
+  campaignId: string,
+  pictureId: string | null,
+  options?: ApiRequestOptions
+) {
+  return apiPut<PictureLibrary>(`${tablePath(campaignId)}/picture`, { pictureId }, options);
 }

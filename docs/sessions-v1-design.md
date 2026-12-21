@@ -108,6 +108,11 @@ Limits fall back to an in-memory store when Redis is absent (development only).
 - Approved totals are recorded and listed, but they do not reorder the tracker: the tracker page owns the order and would overwrite a server-side change.
 - An encounter can only be started from a live session. Ending the session clears the encounter whose prepared encounter is linked to it.
 - "Your turn" is derived from the tracker's active participant, which can be in the party list or the initiative order. The tracker publishes `session.changed` on every change.
+- The table view (`/table/:campaignId`) is for logged-in members only. A share link is deferred to v2 because the secret URL would become the access control.
+- Picture links must be https, at most 2048 characters, with no spaces or credentials, and must use a public website name: IP addresses, `localhost`, single-label hosts and local suffixes (`.local`, `.internal`, `.lan` and similar) are rejected. The server never fetches the link, so these rules protect the people viewing it.
+- Saving a link adds it to the campaign's library (30 at most, GM only). Showing a picture copies that one entry to `tablePicture`, so players only ever receive the current picture. Deleting the shown picture takes it off the table.
+- The table view lists the initiative order with names, the active turn and creature health as a status label only, following the campaign's visibility settings. It never sends hit point numbers.
+- Open review item: third-party images expose viewers' IP addresses to the image host. Privacy and Security should review this before release.
 - Ending a session pre-fills attendance from the players who answered "yes" and are still in the party. The GM corrects it afterwards.
 
 ## 10. Data model (planned)

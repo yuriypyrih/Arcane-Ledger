@@ -77,6 +77,18 @@ export type CampaignLiveEncounterTrackerRecord = {
   updatedAt?: Date;
 };
 
+export type CampaignTablePictureLibraryEntryRecord = {
+  _id?: Types.ObjectId;
+  url: string;
+  title: string;
+};
+
+export type CampaignTablePictureRecord = {
+  pictureId: string;
+  url: string;
+  title: string;
+};
+
 export type CampaignRecord = {
   name: string;
   ownerId: Types.ObjectId;
@@ -85,6 +97,8 @@ export type CampaignRecord = {
   selectedPartyId?: Types.ObjectId | null;
   preparedEncounters: CampaignPreparedEncounterRecord[];
   liveEncounterTracker?: CampaignLiveEncounterTrackerRecord | null;
+  tablePicture?: CampaignTablePictureRecord | null;
+  tablePictureLibrary?: CampaignTablePictureLibraryEntryRecord[];
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -359,6 +373,23 @@ const campaignLiveEncounterTrackerSchema = new Schema<CampaignLiveEncounterTrack
   }
 );
 
+const campaignTablePictureLibraryEntrySchema = new Schema<CampaignTablePictureLibraryEntryRecord>(
+  {
+    url: { type: String, required: true, trim: true, maxlength: 2048 },
+    title: { type: String, default: "", trim: true, maxlength: 80 }
+  },
+  { minimize: false }
+);
+
+const campaignTablePictureSchema = new Schema<CampaignTablePictureRecord>(
+  {
+    pictureId: { type: String, required: true, maxlength: 64 },
+    url: { type: String, required: true, trim: true, maxlength: 2048 },
+    title: { type: String, default: "", trim: true, maxlength: 80 }
+  },
+  { _id: false }
+);
+
 const campaignSchema = new Schema<CampaignRecord>(
   {
     name: {
@@ -395,6 +426,14 @@ const campaignSchema = new Schema<CampaignRecord>(
     liveEncounterTracker: {
       type: campaignLiveEncounterTrackerSchema,
       default: null
+    },
+    tablePicture: {
+      type: campaignTablePictureSchema,
+      default: null
+    },
+    tablePictureLibrary: {
+      type: [campaignTablePictureLibraryEntrySchema],
+      default: []
     }
   },
   {
