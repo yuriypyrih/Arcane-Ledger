@@ -76,7 +76,6 @@ The API strips fields by role. The UI never receives hidden data.
 | Table picture writes | 30 per min per campaign |
 | Event stream connects | 30 per min per user |
 | Open event streams | 5 per user |
-| Reschedule proposal | 1 per 60 s per session |
 
 Limits fall back to an in-memory store when Redis is absent (development only).
 
@@ -96,17 +95,21 @@ Limits fall back to an in-memory store when Redis is absent (development only).
 - A player sees a "your turn" cue on their own device when their turn starts.
 - Ending a session clears the live encounter that was started during it and broadcasts the change.
 - Start and end are idempotent. One live session per campaign (database partial unique index).
+- A GM reschedule applies at once (planned sessions only). It clears all availability answers and bumps `revision`. There is no pending proposal.
+- GM edits (title, duration, time, recap) send the session `revision`; a stale one gets `409 SESSION_REVISION_CONFLICT`. Status changes also bump `revision`. Availability, hide and attendance writes do not.
+- Status rules: `planned` can be edited, started or cancelled. `live` can only be ended (never cancelled). `ended` is final except for recap edits. `cancelled` accepts no edits.
+- Ending a session pre-fills attendance from the players who answered "yes" and are still in the party. The GM corrects it afterwards.
 
 ## 10. Data model (planned)
 
-- `GameSession` collection: `campaignId`, `title`, `scheduledAt`, `durationMinutes`, `status` (`planned|live|ended|cancelled`), `recap`, `linkedEncounterIds`, `availability` (`[{userId, answer}]`), `attendedUserIds`, `hiddenByUserIds`, `rescheduleProposal`, `invitedScheduledAt`, `recapReminderDismissedAt`, `revision`, timestamps.
+- `GameSession` collection: `campaignId`, `title`, `scheduledAt`, `durationMinutes`, `status` (`planned|live|ended|cancelled`), `recap`, `linkedEncounterIds`, `availability` (`[{userId, answer}]`), `attendedUserIds`, `hiddenByUserIds`, `invitedScheduledAt`, `recapReminderDismissedAt`, `revision`, timestamps.
 - `Campaign` additions: `tablePicture` (current), `tablePictureLibrary` (max 30).
 - `User.preferences` additions: `timeZone`, `emailNewSession`, `emailReschedule`.
 
 ## 11. Build milestones
 
 1. **Server base**: Redis config and event bus, Redis-backed rate limit store and policies, campaign membership service, time zone preference. (This milestone.)
-2. **Sessions**: model, service, controller, routes, lifecycle, availability, attendance, recaps.
+2. **Sessions**: model, service, controller, routes, lifecycle, availability, attendance, recaps. (Built: `GameSession` model, `gameSessionService`, routes under `/api/v1/campaigns/:campaignId/sessions`, server test `game-sessions-http.test.ts`. Realtime event type is a single `session.changed` hint on the campaign topic.)
 3. **Email**: invite, reschedule, opt-outs, signed unsubscribe.
 4. **App**: Sessions page, bell, account settings, campaign tabs.
 5. **Live combat tie-in**: session start/end and tracker linkage, initiative request and approval, global roll prompt, your-turn cue.

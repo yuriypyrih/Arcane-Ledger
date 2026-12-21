@@ -21,6 +21,7 @@ import {
   CAMPAIGN_MAX_SESSION_NOTES as CAMPAIGN_MAX_SESSION_NOTES_QUOTA
 } from "../constants/QUOTAS.js";
 import { assertCreatedDmToolWithinLimit, assertDmToolCreationLimit } from "./dmToolLimits.js";
+import { deleteCampaignGameSessions } from "./gameSessionService.js";
 import {
   ENCOUNTER_TEMPLATE_MAX_CREATURES,
   assertEncounterCreatureListSize,
@@ -533,6 +534,7 @@ export async function deleteOwnedCampaign(options: {
   const campaignId = campaign.id;
 
   await campaign.deleteOne();
+  await deleteCampaignGameSessions(campaign._id);
 
   return {
     campaignId

@@ -23,8 +23,11 @@ import {
   upsertCampaignPreparedEncounterCreatureById
 } from "../controllers/campaignController.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { gameSessionRoutes } from "./gameSessionRoutes.js";
 
 const campaignRoutes = Router();
+
+campaignRoutes.use("/:campaignId/sessions", gameSessionRoutes);
 
 campaignRoutes.get("/", requireAuth, listCampaigns);
 campaignRoutes.post("/", requireAuth, createCampaign);
