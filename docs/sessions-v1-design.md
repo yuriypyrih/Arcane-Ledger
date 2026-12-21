@@ -53,7 +53,7 @@ The API strips fields by role. The UI never receives hidden data.
 
 ## 5. Email
 
-- Reuse the Resend sender (`sendAuthEmail`). In non-production, mail is only logged.
+- Reuse the Resend sender (`sendAuthEmail`). In non-production, mail is written to the local email log, or sent to a local Mailpit inbox when `MAIL_CATCHER_URL` is set (the Docker dev stack sets it).
 - Two user opt-outs, both default on: `emailNewSession`, `emailReschedule`.
 - Recipients: campaign players with a verified email who did not opt out. The GM is never emailed about their own sessions.
 - One invite per session per scheduled time, claimed atomically before send (`invitedScheduledAt`). A failure is captured to Sentry and never fails the session write.

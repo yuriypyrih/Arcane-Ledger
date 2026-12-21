@@ -89,6 +89,7 @@ export type AppConfig = {
   resendFromEmail: string;
   resendReplyTo: string;
   localEmailFilePath: string;
+  mailCatcherUrl: string;
   googleClientId: string;
   googleClientSecret: string;
   googleRedirectUri: string;
@@ -136,6 +137,7 @@ export function getAppConfig(): AppConfig {
     resendFromEmail: process.env.RESEND_FROM_EMAIL ?? "",
     resendReplyTo: process.env.RESEND_REPLY_TO ?? "",
     localEmailFilePath: process.env.LOCAL_EMAIL_FILE_PATH ?? "",
+    mailCatcherUrl: process.env.MAIL_CATCHER_URL?.trim() ?? "",
     googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
     googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() ?? "",
