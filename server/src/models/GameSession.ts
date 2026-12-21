@@ -23,6 +23,7 @@ export type GameSessionRecord = {
   attendedUserIds: Types.ObjectId[];
   hiddenByUserIds: Types.ObjectId[];
   invitedScheduledAt?: Date | null;
+  lastRescheduleEmailAt?: Date | null;
   recapReminderDismissedAt?: Date | null;
   revision: number;
   createdAt?: Date;
@@ -101,6 +102,10 @@ const gameSessionSchema = new Schema<GameSessionRecord>(
       default: []
     },
     invitedScheduledAt: {
+      type: Date,
+      default: null
+    },
+    lastRescheduleEmailAt: {
       type: Date,
       default: null
     },

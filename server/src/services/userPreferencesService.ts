@@ -11,7 +11,9 @@ export const defaultUserPreferences: UserPreferences = {
   diceRollerBehavior: "full_auto",
   broadLayout: false,
   themeMode: "light",
-  timeZone: DEFAULT_USER_TIME_ZONE
+  timeZone: DEFAULT_USER_TIME_ZONE,
+  emailNewSession: true,
+  emailReschedule: true
 };
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
@@ -64,7 +66,9 @@ export function normalizeUserPreferences(value: unknown): UserPreferences {
     diceRollerBehavior: normalizeDiceRollerBehaviorPreference(value.diceRollerBehavior),
     broadLayout: normalizeBoolean(value.broadLayout, defaultUserPreferences.broadLayout),
     themeMode: normalizeThemeModePreference(value.themeMode),
-    timeZone: normalizeTimeZone(value.timeZone, DEFAULT_USER_TIME_ZONE)
+    timeZone: normalizeTimeZone(value.timeZone, DEFAULT_USER_TIME_ZONE),
+    emailNewSession: normalizeBoolean(value.emailNewSession, defaultUserPreferences.emailNewSession),
+    emailReschedule: normalizeBoolean(value.emailReschedule, defaultUserPreferences.emailReschedule)
   };
 }
 
@@ -97,7 +101,9 @@ function areUserPreferencesNormalized(value: unknown, preferences: UserPreferenc
     value.diceRollerBehavior === preferences.diceRollerBehavior &&
     value.broadLayout === preferences.broadLayout &&
     value.themeMode === preferences.themeMode &&
-    value.timeZone === preferences.timeZone
+    value.timeZone === preferences.timeZone &&
+    value.emailNewSession === preferences.emailNewSession &&
+    value.emailReschedule === preferences.emailReschedule
   );
 }
 

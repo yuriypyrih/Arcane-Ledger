@@ -12,6 +12,8 @@ const TABLE_PICTURE_WRITE_WINDOW_MS = MINUTE_MS;
 const TABLE_PICTURE_WRITE_LIMIT = 30;
 const EVENT_STREAM_CONNECT_WINDOW_MS = MINUTE_MS;
 const EVENT_STREAM_CONNECT_LIMIT = 30;
+const EMAIL_UNSUBSCRIBE_WINDOW_MS = 15 * MINUTE_MS;
+const EMAIL_UNSUBSCRIBE_LIMIT = 30;
 export const OPEN_EVENT_STREAM_LIMIT_PER_USER = 5;
 
 type AuthenticatedResponse = Response<unknown, Partial<AuthenticatedLocals>>;
@@ -86,4 +88,11 @@ export const eventStreamConnectRateLimit = createPolicyRateLimit({
   windowMs: EVENT_STREAM_CONNECT_WINDOW_MS,
   limit: EVENT_STREAM_CONNECT_LIMIT,
   buildKey: (request, response) => getUserKey("event-stream-connects", request, response)
+});
+
+export const emailUnsubscribeRateLimit = createPolicyRateLimit({
+  name: "email-unsubscribe",
+  windowMs: EMAIL_UNSUBSCRIBE_WINDOW_MS,
+  limit: EMAIL_UNSUBSCRIBE_LIMIT,
+  buildKey: (request, response) => getUserKey("email-unsubscribe", request, response)
 });

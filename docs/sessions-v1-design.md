@@ -57,7 +57,13 @@ The API strips fields by role. The UI never receives hidden data.
 - Two user opt-outs, both default on: `emailNewSession`, `emailReschedule`.
 - Recipients: campaign players with a verified email who did not opt out. The GM is never emailed about their own sessions.
 - One invite per session per scheduled time, claimed atomically before send (`invitedScheduledAt`). A failure is captured to Sentry and never fails the session write.
-- Each mail has a signed one-click unsubscribe link for its type and a link to Account settings.
+- Each mail has a signed unsubscribe link for its type and a link to Account settings (`/account`).
+  - The link opens a confirm page (`GET /api/v1/email-preferences/unsubscribe?token=`). The preference changes on `POST` only, because mail scanners often open links automatically.
+  - The token uses a key derived from `JWT_SECRET` for this purpose, so it can never work as a login token, and a login token cannot unsubscribe anyone.
+  - Links use `PUBLIC_API_URL`. It is required in production: without it session emails are not sent, so no email carries a localhost link.
+- Emails are sent in the background after the session write returns, one recipient at a time. A failed recipient is captured to Sentry (no address) and does not block the others. Failed sends are not retried in v1.
+- A reschedule emails players at most once per session per 60 seconds (`lastRescheduleEmailAt`). The reschedule itself always applies, so a second change inside the window sends no email and the earlier email may show a stale time. Players see the current time in the app.
+- The emails link to `/campaigns/<id>/sessions`, a route the app adds in milestone 4.
 - Resend handles bounces and complaints. No custom bounce store in v1.
 
 ## 6. Realtime
@@ -110,7 +116,7 @@ Limits fall back to an in-memory store when Redis is absent (development only).
 
 1. **Server base**: Redis config and event bus, Redis-backed rate limit store and policies, campaign membership service, time zone preference. (This milestone.)
 2. **Sessions**: model, service, controller, routes, lifecycle, availability, attendance, recaps. (Built: `GameSession` model, `gameSessionService`, routes under `/api/v1/campaigns/:campaignId/sessions`, server test `game-sessions-http.test.ts`. Realtime event type is a single `session.changed` hint on the campaign topic.)
-3. **Email**: invite, reschedule, opt-outs, signed unsubscribe.
+3. **Email**: invite, reschedule, opt-outs, signed unsubscribe. (Built: `gameSessionEmailService`, `emailUnsubscribeTokenService`, `/api/v1/email-preferences/unsubscribe`, the `emailNewSession` and `emailReschedule` preferences, server test `game-session-emails.test.ts`.)
 4. **App**: Sessions page, bell, account settings, campaign tabs.
 5. **Live combat tie-in**: session start/end and tracker linkage, initiative request and approval, global roll prompt, your-turn cue.
 6. **Table view and pictures**: read-only view, layouts, picture control and library.

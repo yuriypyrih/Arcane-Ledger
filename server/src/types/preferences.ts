@@ -14,6 +14,8 @@ export type UserPreferences = {
   broadLayout: boolean;
   themeMode: ThemeModePreference;
   timeZone: string;
+  emailNewSession: boolean;
+  emailReschedule: boolean;
 };
 
 export type UserPreferencesEnvelope = {

@@ -45,6 +45,8 @@ export type AnalyticsEmailKind =
   | "email_verification"
   | "password_reset"
   | "support_ticket"
+  | "session_invite"
+  | "session_reschedule"
   | "transactional";
 
 type VisitorType = AnalyticsRollupRecord["visitorType"];

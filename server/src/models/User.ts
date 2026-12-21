@@ -57,6 +57,16 @@ const userPreferencesSchema = new Schema<UserPreferences>(
       default: defaultUserPreferences.timeZone,
       required: true,
       trim: true
+    },
+    emailNewSession: {
+      type: Boolean,
+      default: defaultUserPreferences.emailNewSession,
+      required: true
+    },
+    emailReschedule: {
+      type: Boolean,
+      default: defaultUserPreferences.emailReschedule,
+      required: true
     }
   },
   {

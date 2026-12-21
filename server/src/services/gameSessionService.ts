@@ -17,11 +17,17 @@ import {
   normalizeHiddenFlag,
   normalizeUpdateGameSessionPayload
 } from "./gameSessionInput.js";
+import {
+  notifyPlayersOfNewSession,
+  notifyPlayersOfReschedule,
+  type SessionEmailCampaign
+} from "./gameSessionEmailService.js";
 import { toGameSessionRecord, type GameSessionViewer } from "./gameSessionRecords.js";
 import { campaignTopic, publishRealtimeEvent } from "./realtimeEventBus.js";
 
 type CampaignAccess = {
   campaign: CampaignMembershipSource;
+  emailCampaign: SessionEmailCampaign;
   campaignObjectId: Types.ObjectId;
   viewer: GameSessionViewer;
 };
@@ -57,7 +63,7 @@ async function loadCampaignAccess(
     throw new AppError("Campaign id is invalid.", 400, "INVALID_CAMPAIGN_ID");
   }
 
-  const campaign = await Campaign.findById(campaignId).select("ownerId selectedPartyId").lean().exec();
+  const campaign = await Campaign.findById(campaignId).select("name ownerId selectedPartyId").lean().exec();
 
   if (!campaign) {
     throw new AppError("Campaign was not found.", 404, "CAMPAIGN_NOT_FOUND");
@@ -68,6 +74,12 @@ async function loadCampaignAccess(
 
   return {
     campaign,
+    emailCampaign: {
+      id: campaign._id.toString(),
+      name: campaign.name,
+      ownerId: campaign.ownerId,
+      selectedPartyId: campaign.selectedPartyId
+    },
     campaignObjectId: campaign._id,
     viewer: { userId, role }
   };
@@ -97,6 +109,15 @@ async function publishSessionChanged(campaignObjectId: Types.ObjectId) {
     // Events are hints. A failed publish must never fail the write that already succeeded.
     console.warn("Could not publish a session event.", error);
   }
+}
+
+function toEmailSession(session: GameSessionDocument) {
+  return {
+    id: session.id,
+    title: session.title,
+    scheduledAt: new Date(session.scheduledAt),
+    durationMinutes: session.durationMinutes
+  };
 }
 
 async function respondWithSession(access: CampaignAccess, session: GameSessionDocument) {
@@ -155,6 +176,7 @@ export async function createGameSession(options: {
   });
 
   await publishSessionChanged(access.campaignObjectId);
+  void notifyPlayersOfNewSession(access.emailCampaign, toEmailSession(session));
 
   return respondWithSession(access, session);
 }
@@ -229,6 +251,10 @@ export async function updateGameSession(options: {
   }
 
   await publishSessionChanged(access.campaignObjectId);
+
+  if (changes.scheduledAt !== undefined) {
+    void notifyPlayersOfReschedule(access.emailCampaign, toEmailSession(updated));
+  }
 
   return respondWithSession(access, updated);
 }

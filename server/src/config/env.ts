@@ -79,6 +79,7 @@ export type AppConfig = {
   redisUrl: string;
   corsAllowedOrigins: string[];
   frontendUrl: string;
+  publicApiUrl: string;
   jwtSecret: string;
   jwtExpiresInSeconds: number;
   authCookieName: string;
@@ -127,6 +128,7 @@ export function getAppConfig(): AppConfig {
     redisUrl: process.env.REDIS_URL?.trim() ?? "",
     corsAllowedOrigins: parseCommaSeparatedList(process.env.CORS_ALLOWED_ORIGINS),
     frontendUrl: process.env.FRONTEND_URL ?? DEFAULT_FRONTEND_URL,
+    publicApiUrl: process.env.PUBLIC_API_URL?.trim() ?? "",
     jwtSecret: process.env.JWT_SECRET ?? "",
     jwtExpiresInSeconds: AUTH_TOKEN_MAX_AGE_SECONDS,
     authCookieName,

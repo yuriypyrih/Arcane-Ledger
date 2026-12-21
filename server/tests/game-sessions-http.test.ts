@@ -1,14 +1,14 @@
-import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app";
-import { Campaign } from "../src/models/Campaign";
-import { CharacterSheet } from "../src/models/CharacterSheet";
 import { GameSession } from "../src/models/GameSession";
-import { PartyGroup } from "../src/models/PartyGroup";
+import { createPartyCampaign } from "./support/campaigns";
 import { startTestDatabase } from "./support/database";
 import { createTestUser, testPassword } from "./support/users";
-import { portableSheet } from "./support/sheet";
+
+vi.mock("../src/services/authEmailService", () => ({
+  sendAuthEmail: vi.fn(async () => undefined)
+}));
 
 const app = createApp();
 const gm = request.agent(app);
@@ -18,29 +18,6 @@ const outsider = request.agent(app);
 const userIds: Record<string, string> = {};
 let stop: (() => Promise<void>) | undefined;
 let campaignId = "";
-
-async function createPartyCampaign() {
-  const created = await gm.post("/api/v1/campaigns").send({ name: "Session Test Campaign" }).expect(201);
-  const id: string = created.body.campaign.id;
-  const party = await gm.post("/api/v1/party-groups").send({ name: "Session Test Party" }).expect(201);
-  const partyId: string = party.body.partyGroup.id;
-
-  for (const player of [playerOne, playerTwo]) {
-    const imported = await player
-      .post("/api/v1/characters/import")
-      .send({ records: [{ clientId: randomUUID(), sheet: portableSheet() }] })
-      .expect(201);
-    await CharacterSheet.updateOne(
-      { _id: imported.body.characters[0].id },
-      { $set: { partyGroupId: partyId } }
-    );
-  }
-
-  await PartyGroup.updateOne({ _id: partyId }, { $set: { name: "Session Test Party" } });
-  await Campaign.updateOne({ _id: id }, { $set: { selectedPartyId: partyId } });
-
-  return id;
-}
 
 async function createSession(title = "Session one", scheduledAt = "2030-01-10T18:00:00.000Z") {
   const response = await gm
@@ -66,7 +43,7 @@ beforeAll(async () => {
     await agent.post("/api/v1/auth/login").send({ email, password: testPassword }).expect(200);
   }
 
-  campaignId = await createPartyCampaign();
+  campaignId = await createPartyCampaign(gm, [playerOne, playerTwo]);
 });
 
 afterAll(async () => {
