@@ -12,6 +12,7 @@ import {
   startCampaignGameSession,
   updateCampaignGameSession
 } from "../controllers/gameSessionController.js";
+import { startCampaignSessionEncounter } from "../controllers/liveCombatController.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { sessionInteractionRateLimit, sessionMutationRateLimit } from "../middleware/rateLimiters.js";
 
@@ -42,6 +43,12 @@ gameSessionRoutes.put(
   requireAuth,
   sessionInteractionRateLimit,
   setCampaignGameSessionHidden
+);
+gameSessionRoutes.post(
+  "/:sessionId/encounter",
+  requireAuth,
+  sessionInteractionRateLimit,
+  startCampaignSessionEncounter
 );
 gameSessionRoutes.post(
   "/:sessionId/recap-reminder/dismiss",

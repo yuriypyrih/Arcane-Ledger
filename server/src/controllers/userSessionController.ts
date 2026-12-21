@@ -5,6 +5,7 @@ import type { AuthenticatedLocals } from "../middleware/authMiddleware.js";
 import { OPEN_EVENT_STREAM_LIMIT_PER_USER } from "../middleware/rateLimiters.js";
 import { subscribeToRealtimeEvents } from "../services/realtimeEventBus.js";
 import {
+  getMyCombatOverview,
   getSessionBell,
   listSessionCampaigns,
   listUserCampaignTopics
@@ -22,6 +23,10 @@ type UserResponse = Response<unknown, AuthenticatedLocals>;
 
 export const listMySessionCampaigns = asyncHandler(async (_request: Request, response: UserResponse) => {
   response.json({ campaigns: await listSessionCampaigns(response.locals.authUser.id as string) });
+});
+
+export const getMyCombat = asyncHandler(async (_request: Request, response: UserResponse) => {
+  response.json(await getMyCombatOverview(response.locals.authUser.id as string));
 });
 
 export const getMySessionBell = asyncHandler(async (_request: Request, response: UserResponse) => {

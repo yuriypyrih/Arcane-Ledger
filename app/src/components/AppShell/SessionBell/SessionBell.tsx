@@ -12,7 +12,11 @@ import { useSessionEvents } from "../../../pages/SessionsPage/sessionEvents";
 import { formatSessionTime, useSessionTimeZone } from "../../../pages/SessionsPage/sessionFormat";
 import styles from "./SessionBell.module.css";
 
-const ANSWERS: Array<[SessionAnswer, string]> = [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]];
+const ANSWERS: Array<[SessionAnswer, string]> = [
+  ["yes", "Yes"],
+  ["maybe", "Maybe"],
+  ["no", "No"]
+];
 
 function SessionBell() {
   const navigate = useNavigate();
@@ -86,23 +90,61 @@ function SessionBell() {
     return (
       <li key={item.id} className={styles.item}>
         <div className={styles.itemTitle}>
-          {item.kind === "live" ? "Live now: " : item.kind === "answer" ? "Answer: " : "Write a recap: "}
+          {item.kind === "live"
+            ? "Live now: "
+            : item.kind === "answer"
+              ? "Answer: "
+              : "Write a recap: "}
           {item.title}
         </div>
         <div className={styles.itemSub}>
-          {item.campaignName} · {item.kind === "live" ? `Scheduled ${when}` : item.kind === "recap" ? `Played ${when}. Players see it once it is written.` : `${when}${item.totals ? ` · ${item.totals.yes} yes, ${item.totals.maybe} maybe so far` : ""}`}
+          {item.campaignName} ·{" "}
+          {item.kind === "live"
+            ? `Scheduled ${when}`
+            : item.kind === "recap"
+              ? `Played ${when}. Players see it once it is written.`
+              : `${when}${item.totals ? ` · ${item.totals.yes} yes, ${item.totals.maybe} maybe so far` : ""}`}
         </div>
         <div className={styles.itemActions}>
           {item.kind === "answer"
             ? ANSWERS.map(([answer, label]) => (
-                <button key={answer} type="button" disabled={busy} className={styles.smallButton} onClick={() => act(() => setSessionAvailability(item.campaignId, item.sessionId, answer))}>{label}</button>
+                <button
+                  key={answer}
+                  type="button"
+                  disabled={busy}
+                  className={styles.smallButton}
+                  onClick={() =>
+                    act(() => setSessionAvailability(item.campaignId, item.sessionId, answer))
+                  }
+                >
+                  {label}
+                </button>
               ))
             : null}
-          {item.kind === "live" ? <button type="button" className={styles.smallButton} onClick={() => go(sessionsPath)}>Open sessions</button> : null}
+          {item.kind === "live" ? (
+            <button type="button" className={styles.smallButton} onClick={() => go(sessionsPath)}>
+              Open sessions
+            </button>
+          ) : null}
           {item.kind === "recap" ? (
             <>
-              <button type="button" className={styles.smallButton} onClick={() => go(`${sessionsPath}&recap=${item.sessionId}`)}>Write recap</button>
-              <button type="button" disabled={busy} className={styles.linkButton} onClick={() => act(() => dismissSessionRecapReminder(item.campaignId, item.sessionId))}>Dismiss</button>
+              <button
+                type="button"
+                className={styles.smallButton}
+                onClick={() => go(`${sessionsPath}&recap=${item.sessionId}`)}
+              >
+                Write recap
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                className={styles.linkButton}
+                onClick={() =>
+                  act(() => dismissSessionRecapReminder(item.campaignId, item.sessionId))
+                }
+              >
+                Dismiss
+              </button>
             </>
           ) : null}
         </div>
@@ -129,9 +171,15 @@ function SessionBell() {
             <strong>Needs your attention</strong>
             <span>{items.length} need attention</span>
           </div>
-          {items.length === 0 ? <p className={styles.empty}>You are all caught up.</p> : <ul className={styles.list}>{items.map(renderItem)}</ul>}
+          {items.length === 0 ? (
+            <p className={styles.empty}>You are all caught up.</p>
+          ) : (
+            <ul className={styles.list}>{items.map(renderItem)}</ul>
+          )}
           <div className={styles.panelFoot}>
-            <Link to="/sessions" onClick={() => setOpen(false)}>Open Sessions</Link>
+            <Link to="/sessions" onClick={() => setOpen(false)}>
+              Open Sessions
+            </Link>
           </div>
         </div>
       ) : null}

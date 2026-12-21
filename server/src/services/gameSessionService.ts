@@ -23,7 +23,7 @@ import {
   type SessionEmailCampaign
 } from "./gameSessionEmailService.js";
 import { toGameSessionRecord, type GameSessionViewer } from "./gameSessionRecords.js";
-import { campaignTopic, publishRealtimeEvent } from "./realtimeEventBus.js";
+import { publishSessionChanged } from "./sessionRealtime.js";
 
 type CampaignAccess = {
   campaign: CampaignMembershipSource;
@@ -97,18 +97,6 @@ async function findSessionDocument(campaignObjectId: Types.ObjectId, sessionId: 
   }
 
   return session;
-}
-
-async function publishSessionChanged(campaignObjectId: Types.ObjectId) {
-  try {
-    await publishRealtimeEvent({
-      type: "session.changed",
-      topics: [campaignTopic(campaignObjectId.toString())]
-    });
-  } catch (error) {
-    // Events are hints. A failed publish must never fail the write that already succeeded.
-    console.warn("Could not publish a session event.", error);
-  }
 }
 
 function toEmailSession(session: GameSessionDocument) {
@@ -372,6 +360,17 @@ export async function endGameSession(options: {
 
   if (!updated) {
     return endGameSession(options);
+  }
+
+  // The encounter started during this session ends with it.
+  if (current.linkedEncounterIds.length > 0) {
+    await Campaign.updateOne(
+      {
+        _id: access.campaignObjectId,
+        "liveEncounterTracker.preparedEncounterId": { $in: current.linkedEncounterIds }
+      },
+      { $set: { liveEncounterTracker: null } }
+    ).exec();
   }
 
   await publishSessionChanged(access.campaignObjectId);

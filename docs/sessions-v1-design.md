@@ -104,6 +104,10 @@ Limits fall back to an in-memory store when Redis is absent (development only).
 - A GM reschedule applies at once (planned sessions only). It clears all availability answers and bumps `revision`. There is no pending proposal.
 - GM edits (title, duration, time, recap) send the session `revision`; a stale one gets `409 SESSION_REVISION_CONFLICT`. Status changes also bump `revision`. Availability, hide and attendance writes do not.
 - Status rules: `planned` can be edited, started or cancelled. `live` can only be ended (never cancelled). `ended` is final except for recap edits. `cancelled` accepts no edits.
+- Initiative requests live on the live encounter tracker (`initiativeRequests`: requested, submitted, approved). A player submits the total from the sheet's own initiative roll (or types a physical-dice total), and the GM approves it. Players only ever see their own entry.
+- Approved totals are recorded and listed, but they do not reorder the tracker: the tracker page owns the order and would overwrite a server-side change.
+- An encounter can only be started from a live session. Ending the session clears the encounter whose prepared encounter is linked to it.
+- "Your turn" is derived from the tracker's active participant, which can be in the party list or the initiative order. The tracker publishes `session.changed` on every change.
 - Ending a session pre-fills attendance from the players who answered "yes" and are still in the party. The GM corrects it afterwards.
 
 ## 10. Data model (planned)

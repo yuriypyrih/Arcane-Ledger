@@ -51,7 +51,15 @@ function safeFormat(options: Intl.DateTimeFormatOptions, date: Date, zone: strin
 
 export function formatSessionTime(iso: string, zone: string) {
   return safeFormat(
-    { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false },
+    {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    },
     new Date(iso),
     zone
   );

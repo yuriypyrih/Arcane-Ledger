@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getMyCombat,
   getMySessionBell,
   listMySessionCampaigns,
   streamMySessionEvents
@@ -11,6 +12,7 @@ import { eventStreamConnectRateLimit } from "../middleware/rateLimiters.js";
 const userSessionRoutes = Router();
 
 userSessionRoutes.get("/campaigns", requireAuth, listMySessionCampaigns);
+userSessionRoutes.get("/combat", requireAuth, getMyCombat);
 userSessionRoutes.get("/bell", requireAuth, getMySessionBell);
 userSessionRoutes.get("/events", requireAuth, eventStreamConnectRateLimit, streamMySessionEvents);
 

@@ -134,7 +134,11 @@ export function setSessionHidden(
   hidden: boolean,
   options?: ApiRequestOptions
 ) {
-  return apiPut<SessionRecord>(`${sessionsPath(campaignId)}/${sessionId}/hidden`, { hidden }, options);
+  return apiPut<SessionRecord>(
+    `${sessionsPath(campaignId)}/${sessionId}/hidden`,
+    { hidden },
+    options
+  );
 }
 
 export function dismissSessionRecapReminder(
@@ -147,4 +151,89 @@ export function dismissSessionRecapReminder(
     {},
     options
   );
+}
+
+export type InitiativeStatus = "requested" | "submitted" | "approved";
+
+export type InitiativeRequestEntry = {
+  characterId: string;
+  characterName: string;
+  nickname: string;
+  status: InitiativeStatus;
+  total: number | null;
+};
+
+export type InitiativeBoard = {
+  active: boolean;
+  round: number | null;
+  requests: InitiativeRequestEntry[];
+};
+
+export type MyCombatPrompt = {
+  campaignId: string;
+  campaignName: string;
+  characterId: string;
+  characterName: string;
+};
+
+export type MyCombat = {
+  prompts: MyCombatPrompt[];
+  yourTurn: Array<MyCombatPrompt & { round: number }>;
+};
+
+const combatPath = (campaignId: string) => `/campaigns/${campaignId}/combat`;
+
+export function getMyCombat(options?: ApiRequestOptions) {
+  return apiGet<MyCombat>("/sessions/combat", options);
+}
+
+export function getInitiativeBoard(campaignId: string, options?: ApiRequestOptions) {
+  return apiGet<InitiativeBoard>(`${combatPath(campaignId)}/initiative`, options);
+}
+
+export function startSessionEncounter(
+  campaignId: string,
+  sessionId: string,
+  input: { preparedEncounterId: string; requestInitiative: boolean },
+  options?: ApiRequestOptions
+) {
+  return apiPost<InitiativeBoard>(
+    `${sessionsPath(campaignId)}/${sessionId}/encounter`,
+    input,
+    options
+  );
+}
+
+export function requestInitiative(campaignId: string, options?: ApiRequestOptions) {
+  return apiPost<InitiativeBoard>(`${combatPath(campaignId)}/initiative/request`, {}, options);
+}
+
+export function submitInitiative(
+  campaignId: string,
+  characterId: string,
+  total: number,
+  options?: ApiRequestOptions
+) {
+  return apiPut<InitiativeBoard>(
+    `${combatPath(campaignId)}/initiative/${characterId}`,
+    { total },
+    options
+  );
+}
+
+export function approveInitiative(
+  campaignId: string,
+  characterId: string,
+  total?: number,
+  options?: ApiRequestOptions
+) {
+  return apiPost<InitiativeBoard>(
+    `${combatPath(campaignId)}/initiative/${characterId}/approve`,
+    total === undefined ? {} : { total },
+    options
+  );
+}
+
+export function approveAllInitiative(campaignId: string, options?: ApiRequestOptions) {
+  return apiPost<InitiativeBoard>(`${combatPath(campaignId)}/initiative/approve-all`, {}, options);
 }

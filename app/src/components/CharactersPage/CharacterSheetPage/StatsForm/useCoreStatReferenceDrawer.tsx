@@ -41,6 +41,7 @@ import HitDiceManagementModal from "./HitDiceManagementModal";
 import ArmorClassFormulaFooter from "./ArmorClassFormulaFooter";
 import InitiativeReferenceFooter from "./InitiativeReferenceFooter";
 import StatReferenceDrawer, { type SelectedStatReference } from "./StatReferenceDrawer";
+import { withInitiativeSubmission } from "../../../../liveCombat/initiativeSubmission";
 import { applyInitiativeRollCharacterEffects, createInitiativeRollRequest } from "./initiativeRoll";
 import type { CoreStatCard } from "./coreStatModel";
 
@@ -227,23 +228,25 @@ export function useCoreStatReferenceDrawer(
       });
     });
 
+    const initiativeRequest = createInitiativeRollRequest({
+      initiativeBreakdown,
+      bardicInspirationDie,
+      monkMartialArtsDie,
+      hasThiefsReflexes,
+      usePersistentRageOnInitiative,
+      usePurpleDragonRookRallyingCryOnInitiative,
+      useZhentarimRuffianFamilyFirstOnInitiative,
+      useTandemFootworkOnInitiative,
+      useUncannyMetabolismOnInitiative,
+      zhentarimRuffianFamilyFirstAvailable,
+      tandemFootworkAvailable,
+      characterLevel: character.level,
+      onPersistCharacter,
+      rollMode: getRollModeFromIndicators(selectedStatReference?.rollIndicators)
+    });
+
     openDiceRoller(
-      createInitiativeRollRequest({
-        initiativeBreakdown,
-        bardicInspirationDie,
-        monkMartialArtsDie,
-        hasThiefsReflexes,
-        usePersistentRageOnInitiative,
-        usePurpleDragonRookRallyingCryOnInitiative,
-        useZhentarimRuffianFamilyFirstOnInitiative,
-        useTandemFootworkOnInitiative,
-        useUncannyMetabolismOnInitiative,
-        zhentarimRuffianFamilyFirstAvailable,
-        tandemFootworkAvailable,
-        characterLevel: character.level,
-        onPersistCharacter,
-        rollMode: getRollModeFromIndicators(selectedStatReference?.rollIndicators)
-      })
+      withInitiativeSubmission(initiativeRequest, character.storageMetadata?.sync?.remoteId)
     );
 
     if (useUncannyMetabolismOnInitiative) {

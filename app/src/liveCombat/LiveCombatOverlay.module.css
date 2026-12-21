@@ -1,0 +1,128 @@
+.turnBanner {
+  align-items: center;
+  background: var(--color-accent);
+  border-radius: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  box-shadow: 0 12px 30px rgba(36, 21, 15, 0.35);
+  color: #fffdf8;
+  display: flex;
+  gap: 0.8rem;
+  left: 50%;
+  max-width: min(94vw, 28rem);
+  padding: 0.8rem 1rem;
+  position: fixed;
+  transform: translateX(-50%);
+  width: 100%;
+  z-index: 1150;
+}
+.turnText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.turnText strong {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.1rem;
+}
+.turnText span {
+  font-size: 0.8rem;
+  opacity: 0.95;
+}
+.turnDismiss {
+  background: rgba(255, 253, 248, 0.18);
+  border: 1px solid rgba(255, 253, 248, 0.5);
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 0 0.9rem;
+}
+.promptSheet {
+  background: var(--color-panel-surface);
+  border: 1px solid rgba(75, 47, 29, 0.18);
+  border-radius: 20px 20px 0 0;
+  bottom: 0;
+  box-shadow: 0 -10px 30px rgba(36, 21, 15, 0.28);
+  color: var(--color-ink);
+  display: grid;
+  gap: 0.55rem;
+  left: 50%;
+  max-width: 30rem;
+  padding: 1.1rem 1.1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  position: fixed;
+  transform: translateX(-50%);
+  width: 100%;
+  z-index: 1140;
+}
+.promptTag {
+  background: #e3f0e5;
+  border-radius: 999px;
+  color: #256332;
+  font-size: 0.72rem;
+  font-weight: 800;
+  justify-self: start;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.6rem;
+  text-transform: uppercase;
+}
+.promptTitle {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.4rem;
+  margin: 0;
+}
+.promptText {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.primary,
+.secondary {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 0.45rem;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 1rem;
+}
+.primary {
+  background: var(--color-accent);
+  color: #fffdf8;
+}
+.secondary {
+  background: var(--color-panel-surface);
+  border-color: rgba(75, 47, 29, 0.25);
+  color: inherit;
+}
+.manualRow {
+  align-items: end;
+  display: flex;
+  gap: 0.5rem;
+}
+.manualLabel {
+  display: grid;
+  flex: 1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  gap: 0.2rem;
+}
+.manualLabel input {
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.25);
+  border-radius: 8px;
+  color: #24150f;
+  font: inherit;
+  font-weight: 400;
+  min-height: 42px;
+  padding: 0 0.6rem;
+}
+.promptError {
+  color: #a63729;
+  font-size: 0.85rem;
+  margin: 0;
+}

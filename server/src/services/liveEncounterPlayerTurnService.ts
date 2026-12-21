@@ -10,6 +10,7 @@ import {
   type ReconciledLiveEncounterLists,
   toMemberVisibleCampaignLiveEncounterTrackerDetailRecord
 } from "./campaignLiveEncounterTrackerService.js";
+import { publishSessionChanged } from "./sessionRealtime.js";
 
 type PartyMemberTurnAction = "start" | "end";
 
@@ -291,6 +292,8 @@ export async function updateMemberVisibleCampaignLiveEncounterTrackerTurn(option
     if (!updatedCampaign?.liveEncounterTracker) {
       continue;
     }
+
+    await publishSessionChanged(updatedCampaign._id);
 
     return {
       partyGroupId: options.partyGroupId,

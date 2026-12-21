@@ -9,6 +9,7 @@ import {
   type CampaignMembershipSource
 } from "./campaignMembershipService.js";
 import type { GameSessionAnswerTotals } from "./gameSessionRecords.js";
+import { getMyCombat } from "./liveCombatService.js";
 import { campaignTopic } from "./realtimeEventBus.js";
 
 // An ended session without a recap stops nagging the GM after this long.
@@ -83,6 +84,15 @@ async function loadUserCampaigns(userId: string): Promise<UserCampaign[]> {
       source: campaign
     }))
   ];
+}
+
+export async function getMyCombatOverview(userId: string) {
+  const campaigns = await loadUserCampaigns(userId);
+
+  return getMyCombat(
+    userId,
+    campaigns.filter((campaign) => campaign.role === "player").map((campaign) => campaign.id)
+  );
 }
 
 export async function listSessionCampaigns(userId: string): Promise<SessionCampaignSummary[]> {

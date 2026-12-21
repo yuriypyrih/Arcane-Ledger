@@ -55,6 +55,14 @@ export type CampaignLiveEncounterParticipantRefRecord = {
   creatureId?: string;
 };
 
+export type CampaignLiveEncounterInitiativeRequestRecord = {
+  characterId: string;
+  ownerId: Types.ObjectId;
+  status: "requested" | "submitted" | "approved";
+  total: number | null;
+  updatedAt?: Date;
+};
+
 export type CampaignLiveEncounterTrackerRecord = {
   preparedEncounterId: string;
   partyGroupId: Types.ObjectId;
@@ -63,6 +71,7 @@ export type CampaignLiveEncounterTrackerRecord = {
   partyMembers: CampaignLiveEncounterParticipantRefRecord[];
   creatures: CampaignLiveEncounterParticipantRefRecord[];
   initiativeOrder: CampaignLiveEncounterParticipantRefRecord[];
+  initiativeRequests?: CampaignLiveEncounterInitiativeRequestRecord[];
   revision: number;
   createdAt?: Date;
   updatedAt?: Date;
@@ -277,6 +286,18 @@ const campaignLiveEncounterParticipantRefSchema =
     }
   );
 
+const campaignLiveEncounterInitiativeRequestSchema =
+  new Schema<CampaignLiveEncounterInitiativeRequestRecord>(
+    {
+      characterId: { type: String, required: true, trim: true, maxlength: 128 },
+      ownerId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+      status: { type: String, enum: ["requested", "submitted", "approved"], required: true },
+      total: { type: Number, default: null },
+      updatedAt: { type: Date, default: Date.now }
+    },
+    { _id: false }
+  );
+
 const campaignLiveEncounterTrackerSchema = new Schema<CampaignLiveEncounterTrackerRecord>(
   {
     preparedEncounterId: {
@@ -311,6 +332,10 @@ const campaignLiveEncounterTrackerSchema = new Schema<CampaignLiveEncounterTrack
     },
     initiativeOrder: {
       type: [campaignLiveEncounterParticipantRefSchema],
+      default: []
+    },
+    initiativeRequests: {
+      type: [campaignLiveEncounterInitiativeRequestSchema],
       default: []
     },
     revision: {

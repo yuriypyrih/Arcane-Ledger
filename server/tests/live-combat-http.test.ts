@@ -1,0 +1,147 @@
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import request from "supertest";
+import { createApp } from "../src/app";
+import { Campaign } from "../src/models/Campaign";
+import { CharacterSheet } from "../src/models/CharacterSheet";
+import { GameSession } from "../src/models/GameSession";
+import { PartyGroup } from "../src/models/PartyGroup";
+import { createPartyCampaign } from "./support/campaigns";
+import { startTestDatabase } from "./support/database";
+import { createTestUser, testPassword } from "./support/users";
+
+vi.mock("../src/services/authEmailService", () => ({
+  sendAuthEmail: vi.fn(async () => undefined)
+}));
+
+const app = createApp();
+const gm = request.agent(app);
+const playerOne = request.agent(app);
+const playerTwo = request.agent(app);
+const outsider = request.agent(app);
+let stop: (() => Promise<void>) | undefined;
+let campaignId = "";
+let sessionId = "";
+let preparedEncounterId = "";
+let characterOne = "";
+
+const sessions = () => `/api/v1/campaigns/${campaignId}/sessions`;
+const combat = () => `/api/v1/campaigns/${campaignId}/combat`;
+
+beforeAll(async () => {
+  stop = await startTestDatabase();
+  await GameSession.init();
+
+  for (const [name, agent] of Object.entries({ gm, playerOne, playerTwo, outsider })) {
+    const email = `combat-${name}@example.test`;
+    await createTestUser(email);
+    await agent.post("/api/v1/auth/login").send({ email, password: testPassword }).expect(200);
+  }
+
+  campaignId = await createPartyCampaign(gm, [playerOne, playerTwo]);
+
+  // The tracker builds its roster from the party's own character list.
+  const partyId = (await Campaign.findById(campaignId).lean())?.selectedPartyId;
+  const members = await CharacterSheet.find({ partyGroupId: partyId }).select("_id").lean();
+  await PartyGroup.updateOne({ _id: partyId }, { $set: { characterIds: members.map((member) => member._id) } });
+  const created = await gm
+    .post(`/api/v1/campaigns/${campaignId}/prepared-encounters`)
+    .send({ name: "Ambush" })
+    .expect(201);
+  preparedEncounterId = created.body.patch.preparedEncounters[0].id;
+
+  const session = await gm.post(sessions()).send({ title: "Combat night", scheduledAt: "2030-05-01T18:00:00.000Z" }).expect(201);
+  sessionId = session.body.session.id;
+});
+
+afterAll(async () => {
+  await stop?.();
+});
+
+it("starts an encounter only from a live session and asks each player for initiative", async () => {
+  const payload = { preparedEncounterId, requestInitiative: true };
+
+  // Not live yet.
+  const early = await gm.post(`${sessions()}/${sessionId}/encounter`).send(payload).expect(409);
+  expect(early.body.error.code).toBe("SESSION_INVALID_STATE");
+
+  await gm.post(`${sessions()}/${sessionId}/start`).expect(200);
+  await playerOne.post(`${sessions()}/${sessionId}/encounter`).send(payload).expect(403);
+  await outsider.post(`${sessions()}/${sessionId}/encounter`).send(payload).expect(404);
+
+  const started = await gm.post(`${sessions()}/${sessionId}/encounter`).send(payload).expect(201);
+  expect(started.body.active).toBe(true);
+  expect(started.body.requests).toHaveLength(2);
+  expect(started.body.requests.every((entry: { status: string }) => entry.status === "requested")).toBe(true);
+
+  const ownView = await playerOne.get(`${combat()}/initiative`).expect(200);
+  expect(ownView.body.requests).toHaveLength(1);
+  characterOne = ownView.body.requests[0].characterId;
+  await outsider.get(`${combat()}/initiative`).expect(404);
+
+  const prompts = await playerOne.get("/api/v1/sessions/combat").expect(200);
+  expect(prompts.body.prompts).toEqual([expect.objectContaining({ campaignId, characterId: characterOne })]);
+  expect((await gm.get("/api/v1/sessions/combat").expect(200)).body.prompts).toEqual([]);
+});
+
+it("keeps rolls private, validates totals, and needs GM approval", async () => {
+  await playerOne.put(`${combat()}/initiative/${characterOne}`).send({ total: 3.5 }).expect(400);
+  await playerOne.put(`${combat()}/initiative/${characterOne}`).send({ total: 500 }).expect(400);
+  // A player cannot roll for somebody else's character.
+  const other = (await playerTwo.get(`${combat()}/initiative`)).body.requests[0].characterId;
+  await playerOne.put(`${combat()}/initiative/${other}`).send({ total: 10 }).expect(409);
+
+  const submitted = await playerOne.put(`${combat()}/initiative/${characterOne}`).send({ total: 17 }).expect(200);
+  expect(submitted.body.requests[0]).toEqual(expect.objectContaining({ status: "submitted", total: 17 }));
+  // No longer prompted once submitted, and player two cannot see the number.
+  expect((await playerOne.get("/api/v1/sessions/combat")).body.prompts).toEqual([]);
+  expect(JSON.stringify((await playerTwo.get(`${combat()}/initiative`)).body)).not.toContain("17");
+
+  await playerOne.post(`${combat()}/initiative/${characterOne}/approve`).send({}).expect(403);
+  // The GM cannot approve a roll that was never submitted unless they enter the number.
+  await gm.post(`${combat()}/initiative/${other}/approve`).send({}).expect(409);
+  const approved = await gm.post(`${combat()}/initiative/${characterOne}/approve`).send({ total: 18 }).expect(200);
+  expect(approved.body.requests[0]).toEqual(expect.objectContaining({ status: "approved", total: 18 }));
+  const gmOverride = await gm.post(`${combat()}/initiative/${other}/approve`).send({ total: 9 }).expect(200);
+  expect(gmOverride.body.requests.map((entry: { status: string }) => entry.status)).toEqual(["approved", "approved"]);
+});
+
+it("keeps initiative data through GM tracker edits and clears the encounter when the session ends", async () => {
+  const tracker = await gm.get(`/api/v1/campaigns/${campaignId}`).expect(200);
+  const live = tracker.body.campaign.liveEncounterTracker;
+
+  await gm
+    .patch(`/api/v1/campaigns/${campaignId}/live-encounter`)
+    .send({
+      roundNumber: 2,
+      revision: live.revision,
+      activeParticipantId: null,
+      partyMembers: live.partyMembers,
+      creatures: live.creatures,
+      initiativeOrder: live.initiativeOrder
+    })
+    .expect(200);
+  expect((await gm.get(`${combat()}/initiative`)).body.requests).toHaveLength(2);
+
+  // Once a character is in the initiative order it is no longer in the party list.
+  // It must still count as "your turn" for its owner, and only for its owner.
+  const ref = live.partyMembers.find((member: { characterId: string }) => member.characterId === characterOne);
+  await gm
+    .patch(`/api/v1/campaigns/${campaignId}/live-encounter`)
+    .send({
+      roundNumber: 2,
+      revision: live.revision + 1,
+      activeParticipantId: ref.participantId,
+      partyMembers: live.partyMembers.filter((member: { participantId: string }) => member.participantId !== ref.participantId),
+      creatures: live.creatures,
+      initiativeOrder: [ref]
+    })
+    .expect(200);
+  const turn = await playerOne.get("/api/v1/sessions/combat").expect(200);
+  expect(turn.body.yourTurn).toEqual([expect.objectContaining({ characterId: characterOne, round: 2 })]);
+  expect((await playerTwo.get("/api/v1/sessions/combat")).body.yourTurn).toEqual([]);
+
+  await gm.post(`${sessions()}/${sessionId}/end`).expect(200);
+  const campaign = await Campaign.findById(campaignId).lean();
+  expect(campaign?.liveEncounterTracker ?? null).toBeNull();
+  expect((await playerOne.get(`${combat()}/initiative`)).body).toEqual({ active: false, round: null, requests: [] });
+});

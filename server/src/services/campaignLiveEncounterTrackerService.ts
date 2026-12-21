@@ -28,6 +28,7 @@ import {
   type LiveEncounterCreatureWithEffectiveVisibility,
   type PlayerVisibleLiveEncounterCreatureRecord
 } from "./liveEncounterPlayerVisibility.js";
+import { publishSessionChanged } from "./sessionRealtime.js";
 
 const LIVE_ENCOUNTER_TRACKER_MAX_PARTICIPANTS =
   PARTY_GROUP_MAX_MEMBERS * (CHARACTER_COMPANION_LIMIT + 1) + ENCOUNTER_MAX_CREATURES;
@@ -872,6 +873,7 @@ export async function startCampaignLiveEncounterTracker(options: {
   );
   campaign.markModified("liveEncounterTracker");
   await campaign.save();
+  await publishSessionChanged(campaign._id);
 
   return toCampaignPatchEnvelope(campaign, {
     liveEncounterTracker: await toCampaignLiveEncounterTrackerDetailRecord(campaign)
@@ -914,6 +916,7 @@ export async function updateCampaignLiveEncounterTracker(options: {
   };
   campaign.markModified("liveEncounterTracker");
   await campaign.save();
+  await publishSessionChanged(campaign._id);
 
   return toCampaignPatchEnvelope(campaign, {
     liveEncounterTracker: await toCampaignLiveEncounterTrackerDetailRecord(campaign)
@@ -929,6 +932,7 @@ export async function removeCampaignLiveEncounterTracker(options: {
   campaign.liveEncounterTracker = null;
   campaign.markModified("liveEncounterTracker");
   await campaign.save();
+  await publishSessionChanged(campaign._id);
 
   return toCampaignPatchEnvelope(campaign, {
     liveEncounterTracker: null
