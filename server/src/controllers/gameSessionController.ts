@@ -4,6 +4,7 @@ import type { AuthenticatedLocals } from "../middleware/authMiddleware.js";
 import {
   cancelGameSession,
   createGameSession,
+  dismissRecapReminder,
   endGameSession,
   getGameSession,
   listGameSessions,
@@ -89,5 +90,11 @@ export const setCampaignGameSessionAttendance = asyncHandler(
     response.json(
       await setGameSessionAttendance({ ...readIds(request, response), payload: request.body })
     );
+  }
+);
+
+export const dismissCampaignGameSessionRecapReminder = asyncHandler(
+  async (request: Request, response: SessionResponse) => {
+    response.json(await dismissRecapReminder(readIds(request, response)));
   }
 );

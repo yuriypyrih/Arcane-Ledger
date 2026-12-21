@@ -63,7 +63,7 @@ The API strips fields by role. The UI never receives hidden data.
   - Links use `PUBLIC_API_URL`. It is required in production: without it session emails are not sent, so no email carries a localhost link.
 - Emails are sent in the background after the session write returns, one recipient at a time. A failed recipient is captured to Sentry (no address) and does not block the others. Failed sends are not retried in v1.
 - A reschedule emails players at most once per session per 60 seconds (`lastRescheduleEmailAt`). The reschedule itself always applies, so a second change inside the window sends no email and the earlier email may show a stale time. Players see the current time in the app.
-- The emails link to `/campaigns/<id>/sessions`, a route the app adds in milestone 4.
+- The emails link to `/campaigns/<id>/sessions`. The app (milestone 4) redirects it to `/sessions?campaign=<id>`.
 - Resend handles bounces and complaints. No custom bounce store in v1.
 
 ## 6. Realtime

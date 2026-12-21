@@ -14,6 +14,7 @@ import { itemRoutes } from "./itemRoutes.js";
 import { monsterRoutes } from "./monsterRoutes.js";
 import { partyGroupRoutes } from "./partyGroupRoutes.js";
 import { supportRoutes } from "./supportRoutes.js";
+import { userSessionRoutes } from "./userSessionRoutes.js";
 
 const apiRouter = Router();
 
@@ -31,6 +32,7 @@ apiRouter.use("/health", healthRoutes);
 apiRouter.use("/items", itemRoutes);
 apiRouter.use("/monsters", monsterRoutes);
 apiRouter.use("/party-groups", partyGroupRoutes);
+apiRouter.use("/sessions", userSessionRoutes);
 apiRouter.use("/support", supportRoutes);
 
 export { apiRouter };

@@ -499,3 +499,24 @@ export async function setGameSessionAttendance(options: {
 export async function deleteCampaignGameSessions(campaignId: Types.ObjectId | string) {
   await GameSession.deleteMany({ campaignId }).exec();
 }
+
+export async function dismissRecapReminder(options: {
+  campaignId: string;
+  sessionId: string;
+  userId: string;
+}) {
+  const access = await loadCampaignAccess(options.campaignId, options.userId, "owner");
+  const current = await findSessionDocument(access.campaignObjectId, options.sessionId);
+
+  if (current.status !== "ended") {
+    throw invalidState("Only an ended session has a recap reminder.");
+  }
+
+  await GameSession.updateOne({ _id: current._id }, { $set: { recapReminderDismissedAt: new Date() } }).exec();
+
+  const updated = await findSessionDocument(access.campaignObjectId, options.sessionId);
+
+  await publishSessionChanged(access.campaignObjectId);
+
+  return respondWithSession(access, updated);
+}

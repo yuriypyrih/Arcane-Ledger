@@ -135,3 +135,50 @@ it("enforces one live session, blocks cancelling a live one, and freezes ended s
 
   await gm.post(`${sessionsPath()}/${second.id}/cancel`).expect(200);
 });
+
+it("builds the bell from current data and keeps it private to each role", async () => {
+  const session = await createSession("Bell session", "2030-03-01T18:00:00.000Z");
+  const itemFor = (body: { items: Array<{ sessionId: string; kind: string }> }, kind: string) =>
+    body.items.find((item) => item.sessionId === session.id && item.kind === kind);
+
+  const before = await playerOne.get("/api/v1/sessions/bell").expect(200);
+  expect(itemFor(before.body, "answer")).toBeTruthy();
+
+  await playerOne
+    .put(`${sessionsPath()}/${session.id}/availability`)
+    .send({ answer: "yes" })
+    .expect(200);
+  const after = await playerOne.get("/api/v1/sessions/bell").expect(200);
+  expect(itemFor(after.body, "answer")).toBeUndefined();
+
+  // The GM never gets answer prompts, and outsiders see nothing at all.
+  const gmBell = await gm.get("/api/v1/sessions/bell").expect(200);
+  expect(itemFor(gmBell.body, "answer")).toBeUndefined();
+  const outsiderBell = await outsider.get("/api/v1/sessions/bell").expect(200);
+  expect(outsiderBell.body).toEqual({ count: 0, items: [] });
+
+  await gm.post(`${sessionsPath()}/${session.id}/start`).expect(200);
+  expect(itemFor((await playerOne.get("/api/v1/sessions/bell")).body, "live")).toBeTruthy();
+
+  await gm.post(`${sessionsPath()}/${session.id}/end`).expect(200);
+  expect(itemFor((await gm.get("/api/v1/sessions/bell")).body, "recap")).toBeTruthy();
+  expect(itemFor((await playerOne.get("/api/v1/sessions/bell")).body, "recap")).toBeUndefined();
+
+  // Only the GM may dismiss the recap reminder.
+  await playerOne.post(`${sessionsPath()}/${session.id}/recap-reminder/dismiss`).expect(403);
+  await gm.post(`${sessionsPath()}/${session.id}/recap-reminder/dismiss`).expect(200);
+  expect(itemFor((await gm.get("/api/v1/sessions/bell")).body, "recap")).toBeUndefined();
+});
+
+it("lists each user's own campaigns with their role and requires sign-in for the event stream", async () => {
+  const asPlayer = await playerOne.get("/api/v1/sessions/campaigns").expect(200);
+  expect(asPlayer.body.campaigns).toEqual([
+    expect.objectContaining({ id: campaignId, role: "player" })
+  ]);
+
+  const asGm = await gm.get("/api/v1/sessions/campaigns").expect(200);
+  expect(asGm.body.campaigns[0]).toEqual(expect.objectContaining({ id: campaignId, role: "owner" }));
+
+  expect((await outsider.get("/api/v1/sessions/campaigns").expect(200)).body.campaigns).toEqual([]);
+  await request(app).get("/api/v1/sessions/events").expect(401);
+});

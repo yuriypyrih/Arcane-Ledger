@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   cancelCampaignGameSession,
   createCampaignGameSession,
+  dismissCampaignGameSessionRecapReminder,
   endCampaignGameSession,
   getCampaignGameSession,
   listCampaignGameSessions,
@@ -41,6 +42,12 @@ gameSessionRoutes.put(
   requireAuth,
   sessionInteractionRateLimit,
   setCampaignGameSessionHidden
+);
+gameSessionRoutes.post(
+  "/:sessionId/recap-reminder/dismiss",
+  requireAuth,
+  sessionInteractionRateLimit,
+  dismissCampaignGameSessionRecapReminder
 );
 
 export { gameSessionRoutes };
