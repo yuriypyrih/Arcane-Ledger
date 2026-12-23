@@ -142,7 +142,7 @@ function LiveCombatOverlay() {
           <h2 className={styles.promptTitle}>Roll initiative</h2>
           <p className={styles.promptText}>
             {prompt.campaignName} started an encounter. Roll for <b>{prompt.characterName}</b>. Roll
-            Initiative on the character sheet and your result is sent to the GM for approval.
+            Initiative on the character sheet, and your result goes straight into the initiative order.
             {prompts.length > 1 ? ` (${prompts.length} characters waiting)` : ""}
           </p>
           <button type="button" className={styles.primary} onClick={() => void openSheet()}>

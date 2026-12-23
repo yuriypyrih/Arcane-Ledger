@@ -226,7 +226,8 @@ export async function submitInitiative(options: {
     await submitMemberLiveEncounterInitiative({
       ownerId: new Types.ObjectId(options.userId),
       partyGroupId: partyGroupId.toString(),
-      payload: { characterId: options.characterId, initiative: total }
+      payload: { characterId: options.characterId, initiative: total },
+      campaignId: campaignObjectId
     });
   }
 

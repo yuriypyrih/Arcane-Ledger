@@ -164,3 +164,39 @@ it("keeps initiative data through GM tracker edits and clears the encounter when
   expect(campaign?.liveEncounterTracker ?? null).toBeNull();
   expect((await playerOne.get(`${combat()}/initiative`)).body).toEqual({ active: false, round: null, requests: [] });
 });
+
+it("applies a roll only to the campaign it was made in when one party is used in two campaigns", async () => {
+  const firstId = await createPartyCampaign(gm, [playerOne]);
+  const partyId = (await Campaign.findById(firstId).lean())?.selectedPartyId;
+  const members = await CharacterSheet.find({ partyGroupId: partyId }).select("_id").lean();
+  await PartyGroup.updateOne({ _id: partyId }, { $set: { characterIds: members.map((member) => member._id) } });
+  const secondId = (await gm.post("/api/v1/campaigns").send({ name: "Second campaign" }).expect(201)).body.campaign.id as string;
+  await Campaign.updateOne({ _id: secondId }, { $set: { selectedPartyId: partyId } });
+
+  const begin = async (id: string) => {
+    const encounter = await gm.post(`/api/v1/campaigns/${id}/prepared-encounters`).send({ name: "Fight" }).expect(201);
+    const session = await gm.post(`/api/v1/campaigns/${id}/sessions`).send({ title: "Night", scheduledAt: "2030-06-01T18:00:00.000Z" }).expect(201);
+    await gm.post(`/api/v1/campaigns/${id}/sessions/${session.body.session.id}/start`).expect(200);
+    await gm
+      .post(`/api/v1/campaigns/${id}/sessions/${session.body.session.id}/encounter`)
+      .send({ preparedEncounterId: encounter.body.patch.preparedEncounters[0].id, requestInitiative: true })
+      .expect(201);
+  };
+
+  // The second campaign starts last, so its tracker is the most recently updated one for the party.
+  await begin(firstId);
+  await begin(secondId);
+  const characterId = String(members[0]!._id);
+
+  await playerOne.put(`/api/v1/campaigns/${firstId}/combat/initiative/${characterId}`).send({ total: 14 }).expect(200);
+
+  const trackerOf = async (id: string) =>
+    (await gm.get(`/api/v1/campaigns/${id}`).expect(200)).body.campaign.liveEncounterTracker as {
+      initiativeOrder: Array<{ characterId?: string; initiative?: number | null }>;
+    };
+  const first = (await trackerOf(firstId)).initiativeOrder.find((entry) => entry.characterId === characterId);
+  const second = (await trackerOf(secondId)).initiativeOrder.find((entry) => entry.characterId === characterId);
+
+  expect(first?.initiative).toBe(14);
+  expect(second?.initiative ?? null).toBeNull();
+});

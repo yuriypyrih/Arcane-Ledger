@@ -69,6 +69,8 @@ export async function submitMemberLiveEncounterInitiative(options: {
   ownerId: Types.ObjectId;
   partyGroupId: string;
   payload: unknown;
+  /** Pins the roll to one campaign when the same party is used in more than one. */
+  campaignId?: Types.ObjectId | string;
 }) {
   if (!Types.ObjectId.isValid(options.partyGroupId)) {
     throw new AppError("Party group id is invalid.", 400, "INVALID_PARTY_GROUP_ID");
@@ -89,6 +91,7 @@ export async function submitMemberLiveEncounterInitiative(options: {
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const campaign = await Campaign.findOne({
+      ...(options.campaignId ? { _id: options.campaignId } : {}),
       "liveEncounterTracker.partyGroupId": partyGroupObjectId,
       "liveEncounterTracker.preparedEncounterId": { $exists: true }
     })
