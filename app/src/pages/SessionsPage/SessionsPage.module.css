@@ -1,0 +1,461 @@
+.page {
+  display: grid;
+  gap: var(--space-page-gap);
+  margin: 0 auto;
+  max-width: 960px;
+  padding: clamp(0.8rem, 3vw, 1.6rem) 0 var(--space-page-end-padding);
+  color: var(--color-ink);
+}
+.pageHead {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: space-between;
+}
+.headActions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.title {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  line-height: 1.05;
+  margin: 0;
+}
+.campaignName {
+  font-weight: 700;
+}
+.muted {
+  color: color-mix(in srgb, var(--color-ink) 68%, transparent);
+  font-size: 0.9rem;
+  margin: 0;
+}
+.muted a,
+.page a:not([class]) {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.small {
+  font-size: 0.85rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+.section {
+  display: grid;
+  gap: 0.6rem;
+}
+.sectionTitle {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.35rem;
+  margin: 0;
+}
+.list {
+  display: grid;
+  gap: 0.8rem;
+}
+.card {
+  background: var(--color-panel-surface);
+  border: 1px solid rgba(75, 47, 29, 0.18);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: var(--space-card-padding);
+}
+.cardLive {
+  border: 2px solid #2f7a3f;
+}
+.cardNeedsAnswer {
+  border-color: #c96c14;
+}
+.cardMain {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.cardHead {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.cardTitle {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.25rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pill {
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 0.1rem 0.6rem;
+}
+.pill_planned {
+  background: #e1eafb;
+  color: #2558b8;
+}
+.pill_live {
+  background: #e3f0e5;
+  color: #256332;
+}
+.pill_ended {
+  background: #ece2d6;
+  color: #5a3d2c;
+}
+.pill_cancelled {
+  background: #f6e1dd;
+  color: #a63729;
+}
+.bar {
+  border-radius: 5px;
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+}
+.segYes {
+  background: #2f7a3f;
+}
+.segMaybe {
+  background: #c96c14;
+}
+.segNo {
+  background: #a63729;
+}
+.segNone {
+  background: #d9cbb9;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  border-radius: 999px;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.65rem;
+}
+.chip_yes {
+  background: #e3f0e5;
+  color: #256332;
+}
+.chip_maybe {
+  background: #f8ead2;
+  color: #8b5a12;
+}
+.chip_no {
+  background: #f6e1dd;
+  color: #a63729;
+}
+.chip_none {
+  background: #ece2d6;
+  color: #5a3d2c;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 10.5rem;
+}
+.answerRow {
+  display: flex;
+  gap: 0.5rem;
+}
+.answerButton {
+  align-items: center;
+  background: var(--color-panel-surface);
+  border: 2px solid rgba(75, 47, 29, 0.18);
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1;
+  font-weight: 700;
+  gap: 0.35rem;
+  justify-content: center;
+  min-height: 48px;
+}
+.answer_yes {
+  color: #256332;
+}
+.answer_maybe {
+  color: #8b5a12;
+}
+.answer_no {
+  color: #a63729;
+}
+.answerButton[aria-pressed="true"] {
+  color: #fffdf8;
+}
+.answer_yes[aria-pressed="true"] {
+  background: #2f7a3f;
+  border-color: #2f7a3f;
+}
+.answer_maybe[aria-pressed="true"] {
+  background: #c96c14;
+  border-color: #c96c14;
+}
+.answer_no[aria-pressed="true"] {
+  background: #a63729;
+  border-color: #a63729;
+}
+.needsAnswer {
+  color: #8b5a12;
+  font-weight: 700;
+  margin: 0;
+}
+.recap {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.primaryButton,
+.secondaryButton,
+.ghostButton,
+.dangerButton,
+.dangerLineButton {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 0.4rem;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 1rem;
+  text-decoration: none;
+}
+.primaryButton {
+  background: var(--color-accent);
+  color: #fffdf8;
+}
+.secondaryButton {
+  background: var(--color-panel-surface);
+  border-color: rgba(75, 47, 29, 0.25);
+  color: var(--color-ink);
+}
+.ghostButton,
+.linkButton {
+  background: transparent;
+  color: var(--color-accent);
+}
+.linkButton {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  justify-self: start;
+  padding: 0.25rem 0;
+}
+.dangerButton {
+  background: #a63729;
+  color: #fffdf8;
+}
+.dangerLineButton {
+  background: var(--color-panel-surface);
+  border-color: #a63729;
+  color: #a63729;
+}
+.primaryButton:disabled,
+.dangerButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.errorBanner {
+  background: #f6e1dd;
+  border-radius: 10px;
+  color: #a63729;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+}
+.warnBanner {
+  align-items: center;
+  background: #f8ead2;
+  border-radius: 10px;
+  color: #8b5a12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+}
+.warnBanner > span {
+  flex: 1 1 14rem;
+}
+.overlay {
+  align-items: center;
+  background: rgba(36, 21, 15, 0.5);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: fixed;
+  z-index: 1000;
+}
+.dialog {
+  background: var(--color-panel-surface);
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(36, 21, 15, 0.35);
+  color: var(--color-ink);
+  display: grid;
+  gap: 0.8rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.3rem;
+  width: min(100%, 34rem);
+}
+.dialogTitle {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  margin: 0;
+}
+.dialogActions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+.field {
+  display: grid;
+  font-weight: 700;
+  gap: 0.3rem;
+}
+.field input,
+.field select,
+.field textarea,
+.headActions select {
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.25);
+  border-radius: 8px;
+  color: #24150f;
+  font: inherit;
+  font-weight: 400;
+  min-height: 42px;
+  padding: 0.4rem 0.6rem;
+}
+.field small {
+  font-weight: 400;
+}
+.fieldset {
+  border: 0;
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+}
+.fieldset legend {
+  font-weight: 700;
+  padding: 0;
+}
+.checkRow {
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.18);
+  border-radius: 8px;
+  color: #24150f;
+  display: flex;
+  gap: 0.7rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+}
+.checkRow span {
+  margin-left: auto;
+}
+.checkRow input {
+  height: 20px;
+  width: 20px;
+}
+.combatPanel {
+  background: color-mix(in srgb, var(--color-panel-muted) 55%, transparent);
+  border-radius: 10px;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+}
+.combatHead {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+.combatTitle {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.05rem;
+  margin: 0;
+}
+.combatRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.combatRow select {
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.25);
+  border-radius: 8px;
+  color: #24150f;
+  font: inherit;
+  min-height: 40px;
+  padding: 0 0.5rem;
+}
+.inlineCheck {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.85rem;
+  gap: 0.4rem;
+}
+.initiativeList {
+  display: grid;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.initiativeItem {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.initiativeName {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.totalInput {
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.25);
+  border-radius: 8px;
+  color: #24150f;
+  font: inherit;
+  min-height: 38px;
+  text-align: center;
+  width: 4rem;
+}
+.totalInput:disabled {
+  background: #f1e4d5;
+}
+.pictureInput,
+.pictureTitle {
+  background: #fff;
+  border: 1px solid rgba(75, 47, 29, 0.25);
+  border-radius: 8px;
+  color: #24150f;
+  font: inherit;
+  min-height: 40px;
+  padding: 0 0.6rem;
+}
+.pictureInput {
+  flex: 2 1 12rem;
+}
+.pictureTitle {
+  flex: 1 1 8rem;
+}
+.cardMain > a.secondaryButton { justify-self: start; }

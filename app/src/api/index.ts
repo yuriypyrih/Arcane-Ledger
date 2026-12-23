@@ -9,3 +9,4 @@ export * from "./encounterTemplates";
 export * from "./items";
 export * from "./monsters";
 export * from "./partyGroups";
+export * from "./sessions";

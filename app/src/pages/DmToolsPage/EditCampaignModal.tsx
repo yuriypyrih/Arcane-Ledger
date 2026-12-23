@@ -50,7 +50,7 @@ function EditCampaignModal({ campaign, onClose }: EditCampaignModalProps) {
     setIsSaving(true);
 
     try {
-      const campaignPatch = await updateCampaign(campaign.id, trimmedName, {
+      const campaignPatch = await updateCampaign(campaign.id, { name: trimmedName }, {
         suppressFailureToast: true
       });
 

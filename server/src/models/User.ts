@@ -51,6 +51,22 @@ const userPreferencesSchema = new Schema<UserPreferences>(
       enum: [...THEME_MODE_PREFERENCES],
       default: defaultUserPreferences.themeMode,
       required: true
+    },
+    timeZone: {
+      type: String,
+      default: defaultUserPreferences.timeZone,
+      required: true,
+      trim: true
+    },
+    emailNewSession: {
+      type: Boolean,
+      default: defaultUserPreferences.emailNewSession,
+      required: true
+    },
+    emailReschedule: {
+      type: Boolean,
+      default: defaultUserPreferences.emailReschedule,
+      required: true
     }
   },
   {

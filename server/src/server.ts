@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { createApp } from "./app.js";
 import { connectToDatabase } from "./config/database.js";
 import { getAppConfig } from "./config/env.js";
+import { connectToRedis } from "./config/redis.js";
 import { captureServerError, flushSentry, initServerSentry } from "./sentry.js";
 import { recordBackendLifecycleMetric } from "./services/analyticsService.js";
 
@@ -11,6 +12,7 @@ export async function startServer() {
   initServerSentry(config);
   await connectToDatabase();
   recordBackendLifecycleMetric("database_connection_health");
+  await connectToRedis();
 
   const app = createApp();
 

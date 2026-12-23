@@ -1,4 +1,4 @@
-import { ScrollText } from "lucide-react";
+import { Monitor, ScrollText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -27,6 +27,7 @@ import CampaignVisibilitySettingsButton from "./CampaignVisibilitySettingsSectio
 import detailStyles from "./CampaignDetailPage.module.css";
 import { getDmToolsApiErrorMessage } from "./dmToolsApiErrors";
 import EditCampaignModal from "./EditCampaignModal";
+import shared from "../../components/CharactersPage/CharacterSheetPage/CharacterSheetSectionShared/CharacterSheetSectionShared.module.css";
 import styles from "./DmToolsPage.module.css";
 
 function CampaignDetailPage() {
@@ -109,6 +110,15 @@ function CampaignDetailPage() {
           {campaign ? (
             <div className={styles.headerActions}>
               <CampaignVisibilitySettingsButton campaign={campaign} />
+              <a
+                className={shared.editButton}
+                href={`/table/${campaign.id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Monitor size={16} aria-hidden="true" />
+                Table view
+              </a>
               <DmToolsEditButton onClick={() => setIsEditModalOpen(true)}>
                 Edit
               </DmToolsEditButton>

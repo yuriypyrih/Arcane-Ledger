@@ -6,7 +6,7 @@ import styles from "./ActionButton.module.css";
 export type ActionButtonType = "INFO" | "SUCCESS" | "WARNING" | "ERROR";
 export type ActionButtonVariant = "FILL" | "OUTLINE" | "GHOST";
 export type ActionButtonIconPosition = "left" | "right";
-export type ActionButtonSize = "md" | "sm";
+export type ActionButtonSize = "md" | "sm" | "xs";
 
 type ActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   actionType?: ActionButtonType;

@@ -13,6 +13,7 @@ import {
 import type { ThemeModePreference } from "../../storage/preferences";
 import { MEDIA_QUERIES } from "../../styles/breakpoints";
 import ThumbDiceButton from "../CharactersPage/CharacterSheetPage/ThumbDiceButton";
+import LiveCombatOverlay from "../../liveCombat/LiveCombatOverlay";
 import ToastHost from "../ToastViewport";
 import PrimaryNav from "./PrimaryNav";
 import { navigationLinks } from "./navigationLinks";
@@ -109,6 +110,7 @@ function AppShell({ showQuickDice = false }: { showQuickDice?: boolean }) {
         <Outlet context={outletContext} />
         {showQuickDice && <ThumbDiceButton key={pathname} />}
       </main>
+      <LiveCombatOverlay />
       <ToastHost />
     </div>
   );

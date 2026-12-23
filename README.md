@@ -114,6 +114,8 @@ npm run dev
 
 **Local email testing**: set `LOCAL_EMAIL_FILE_PATH=.local-emails.log` in `server/.env` to write verification and password-reset emails to a local file instead of sending them via Resend. This file is ignored by git.
 
+**Local mail catcher (Docker)**: `docker-compose.dev.yml` runs [Mailpit](https://mailpit.axllent.org) and points the API at it (`MAIL_CATCHER_URL=http://mailpit:8025`). Open http://localhost:8025 to read verification, password-reset and session emails. It is bound to `127.0.0.1` and never delivers to real addresses. To use the local log file instead, start Compose with `MAIL_CATCHER_URL=` set to an empty value. Outside Docker, run Mailpit yourself and set `MAIL_CATCHER_URL=http://localhost:8025` in `server/.env`.
+
 **Google sign-in (optional)**: create a Web OAuth client in Google Cloud with the redirect URI
 `http://localhost:3001/api/v1/auth/google/callback`, then set `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` in the untracked `server/.env`. Without them the

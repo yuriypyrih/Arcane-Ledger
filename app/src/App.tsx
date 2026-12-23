@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { Compass } from "lucide-react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import AuthSessionBootstrap from "./auth/AuthSessionBootstrap";
 import PreferencesSyncBootstrap from "./auth/PreferencesSyncBootstrap";
+import TimeZoneAutoFill from "./auth/TimeZoneAutoFill";
 import SentryUserBridge from "./auth/SentryUserBridge";
 import CharacterSyncBootstrap from "./characterSync/CharacterSyncBootstrap";
 import AppUpdateGate from "./components/AppUpdateGate";
@@ -15,6 +16,8 @@ import styles from "./App.module.css";
 const LEGACY_NETLIFY_HOSTNAME = "arcane-ledger.netlify.app";
 const ARCANE_LEDGER_HOME_URL = "https://arcane-ledger.com";
 
+const TablePage = lazyWithTrackedLoad(() => import("./pages/TablePage/TablePage"));
+const SessionsPage = lazyWithTrackedLoad(() => import("./pages/SessionsPage/SessionsPage"));
 const AccountPage = lazyWithTrackedLoad(() => import("./pages/AuthPages/AccountPage"));
 const AdministrationPage = lazyWithTrackedLoad(
   () => import("./pages/AuthPages/AdministrationPage")
@@ -114,6 +117,12 @@ function LegacyGmToolsRedirect() {
   );
 }
 
+function CampaignSessionsRedirect() {
+  const { campaignId } = useParams();
+
+  return <Navigate replace to={`/sessions?campaign=${encodeURIComponent(campaignId ?? "")}`} />;
+}
+
 function App() {
   if (isLegacyNetlifyHost()) {
     return <LegacyDomainNotice />;
@@ -123,12 +132,14 @@ function App() {
     <>
       <AuthSessionBootstrap />
       <PreferencesSyncBootstrap />
+      <TimeZoneAutoFill />
       <SentryUserBridge />
       <CharacterSyncBootstrap />
       <AnalyticsBootstrap />
       <AppUpdateGate />
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
+          <Route path="/table/:campaignId" element={<TablePage />} />
           <Route element={<AppShell />}>
             <Route path="/account" element={<AccountPage />} />
             <Route path="/administration" element={<AdministrationPage />} />
@@ -153,6 +164,8 @@ function App() {
             <Route path="/characters/new" element={<CharacterBuilderPage />} />
             <Route path="/characters/:characterId/edit" element={<CharacterBuilderPage />} />
             <Route path="/compendium" element={<CodexPage />} />
+            <Route path="/sessions" element={<SessionsPage />} />
+            <Route path="/campaigns/:campaignId/sessions" element={<CampaignSessionsRedirect />} />
             <Route path="/gm-tools" element={<DmToolsPage />} />
             <Route path="/patch-notes" element={<PatchNotesPage />} />
             <Route path="/gm-tools/campaign-manager/:campaignId" element={<CampaignDetailPage />} />

@@ -25,6 +25,7 @@ import type { LiveEncounterTrackerSaveStatus } from "../../../store";
 import type { CharacterSheetSyncStatus } from "../../../types";
 import type { ThemeModePreference } from "../../../storage/preferences";
 import type { NavigationLink } from "../navigationLinks";
+import SessionBell from "../SessionBell/SessionBell";
 import styles from "./PrimaryNav.module.css";
 
 type NavSyncBadgeModel = {
@@ -336,6 +337,7 @@ function PrimaryNav({
             </span>
           </button>
         ) : null}
+        {isAuthenticated ? <SessionBell /> : null}
         {isAuthenticated ? (
           <div className={styles.accountMenuRoot} ref={accountMenuRef}>
             <button

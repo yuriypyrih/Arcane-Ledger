@@ -1,4 +1,7 @@
-import type { EncounterTemplateCreatureRecord } from "./encounterTemplates";
+import type {
+  EncounterCreatureWriteRecord,
+  EncounterTemplateCreatureRecord
+} from "./encounterTemplates";
 import type {
   CharacterAvatarMetadata,
   MonsterRecord,
@@ -25,7 +28,10 @@ export type CampaignVisibilitySettings = {
   showActionsAndReactions: boolean;
 };
 
-export type PlayerVisibilitySettings = CampaignVisibilitySettings;
+export type PlayerVisibilitySettings = CampaignVisibilitySettings & {
+  /** Creature level: resistance/immunity entries players may see (`<field>:<entry>`); unset shows all. */
+  revealedDefenses?: string[];
+};
 
 export type CampaignSelectedPartySummary = {
   id: string;
@@ -77,6 +83,12 @@ export type CampaignLiveEncounterTrackerParticipantRefRecord = {
   characterId?: string;
   companionId?: string;
   creatureId?: string;
+  /** Initiative value; null until rolled or entered. */
+  initiative?: number | null;
+  /** A re-roll the player proposed; it only applies if the GM approves it. */
+  pendingInitiative?: number | null;
+  /** Creatures sharing a group id take one turn together as a pack. */
+  groupId?: string | null;
 };
 
 export type CampaignLiveEncounterTrackerStatusRecord =
@@ -154,6 +166,8 @@ export type CampaignLiveEncounterTrackerRecord = {
   partyMembers: CampaignLiveEncounterTrackerPartyParticipantRecord[];
   creatures: CampaignLiveEncounterTrackerCreatureRecord[];
   initiativeOrder: CampaignLiveEncounterTrackerParticipantRecord[];
+  /** True while the last turn action can still be undone. */
+  canUndo?: boolean;
   revision: number;
   createdAt: string | null;
   updatedAt: string | null;
@@ -162,6 +176,8 @@ export type CampaignLiveEncounterTrackerRecord = {
 export type CampaignRecord = {
   id: string;
   name: string;
+  /** Optional https picture link; empty when none. */
+  imageUrl: string;
   ownerId: string;
   selectedPartyId: string | null;
   sessionNoteCount: number;
@@ -170,7 +186,23 @@ export type CampaignRecord = {
   updatedAt: string | null;
 };
 
+/** The picture the GM is showing on the table view right now. */
+export type CampaignTablePicture = {
+  imageUrl: string;
+  caption: string;
+  shownAt: string;
+};
+
+/** A picture the GM saved by link so it can be shown again. */
+export type CampaignTablePictureEntry = {
+  id: string;
+  title: string;
+  imageUrl: string;
+};
+
 export type CampaignDetailRecord = CampaignRecord & {
+  tablePicture: CampaignTablePicture | null;
+  tablePictures: CampaignTablePictureEntry[];
   maxSessionNotes: number;
   visibilitySettings: CampaignVisibilitySettings;
   selectedParty: CampaignSelectedPartySummary | null;
@@ -200,6 +232,7 @@ export type CampaignPatchRecord = Partial<
   Pick<
     CampaignDetailRecord,
     | "name"
+    | "imageUrl"
     | "selectedPartyId"
     | "visibilitySettings"
     | "selectedParty"
@@ -208,6 +241,8 @@ export type CampaignPatchRecord = Partial<
     | "sessionNoteCount"
     | "preparedEncounters"
     | "preparedEncounterCount"
+    | "tablePicture"
+    | "tablePictures"
     | "updatedAt"
   >
 >;
@@ -243,8 +278,13 @@ export function getCampaign(campaignId: string, options?: ApiRequestOptions) {
   return apiGet<CampaignDetailEnvelope>(`/campaigns/${campaignId}`, options);
 }
 
-export function updateCampaign(campaignId: string, name: string, options?: ApiRequestOptions) {
-  return apiPatch<CampaignPatchEnvelope>(`/campaigns/${campaignId}`, { name }, options);
+/** Renames the campaign and/or sets its picture link (an empty link removes the picture). */
+export function updateCampaign(
+  campaignId: string,
+  changes: { imageUrl?: string; name?: string },
+  options?: ApiRequestOptions
+) {
+  return apiPatch<CampaignPatchEnvelope>(`/campaigns/${campaignId}`, changes, options);
 }
 
 export function deleteCampaign(campaignId: string, options?: ApiRequestOptions) {
@@ -303,10 +343,7 @@ export function removeCampaignLiveEncounterTracker(
   campaignId: string,
   options?: ApiRequestOptions
 ) {
-  return apiDelete<CampaignPatchEnvelope>(
-    `/campaigns/${campaignId}/live-encounter`,
-    options
-  );
+  return apiDelete<CampaignPatchEnvelope>(`/campaigns/${campaignId}/live-encounter`, options);
 }
 
 export function createCampaignSessionNote(
@@ -409,7 +446,7 @@ export function removeCampaignPreparedEncounter(
 export function upsertCampaignPreparedEncounterCreature(
   campaignId: string,
   preparedEncounterId: string,
-  creature: EncounterTemplateCreatureRecord,
+  creature: EncounterCreatureWriteRecord,
   options?: ApiRequestOptions
 ) {
   return apiPut<CampaignPatchEnvelope>(
@@ -441,6 +478,68 @@ export function updateCampaignPreparedEncounterCreatureVisibilitySettings(
   return apiPatch<CampaignPatchEnvelope>(
     `/campaigns/${campaignId}/prepared-encounters/${preparedEncounterId}/creatures/${creatureId}/visibility-settings`,
     visibilitySettings,
+    options
+  );
+}
+
+export type CampaignLiveEncounterTurnAction = "next" | "previous" | "skip" | "delay" | "undo";
+
+export function applyCampaignLiveEncounterTurn(
+  campaignId: string,
+  payload: {
+    action: CampaignLiveEncounterTurnAction;
+    afterParticipantId?: string;
+    revision: number;
+  },
+  options?: ApiRequestOptions
+) {
+  return apiPost<CampaignPatchEnvelope>(
+    `/campaigns/${campaignId}/live-encounter/turn`,
+    payload,
+    options
+  );
+}
+
+export function linkCampaignPreparedEncounterCreatureTypes(
+  campaignId: string,
+  preparedEncounterId: string,
+  options?: ApiRequestOptions
+) {
+  return apiPost<CampaignPatchEnvelope & { linkedCount: number }>(
+    `/campaigns/${campaignId}/prepared-encounters/${preparedEncounterId}/link-creature-types`,
+    {},
+    options
+  );
+}
+
+/** Shows a picture (an app picture path or an https link) on the table view. */
+export function showCampaignTablePicture(
+  campaignId: string,
+  picture: { caption?: string; imageUrl: string },
+  options?: ApiRequestOptions
+) {
+  return apiPut<CampaignPatchEnvelope>(`/campaigns/${campaignId}/table-picture`, picture, options);
+}
+
+export function hideCampaignTablePicture(campaignId: string, options?: ApiRequestOptions) {
+  return apiDelete<CampaignPatchEnvelope>(`/campaigns/${campaignId}/table-picture`, options);
+}
+
+export function saveCampaignTablePicture(
+  campaignId: string,
+  picture: { imageUrl: string; title: string },
+  options?: ApiRequestOptions
+) {
+  return apiPost<CampaignPatchEnvelope>(`/campaigns/${campaignId}/table-pictures`, picture, options);
+}
+
+export function removeCampaignTablePicture(
+  campaignId: string,
+  pictureId: string,
+  options?: ApiRequestOptions
+) {
+  return apiDelete<CampaignPatchEnvelope>(
+    `/campaigns/${campaignId}/table-pictures/${pictureId}`,
     options
   );
 }

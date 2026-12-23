@@ -13,6 +13,9 @@ export type UserPreferences = {
   diceRollerBehavior: DiceRollerBehaviorPreference;
   broadLayout: boolean;
   themeMode: ThemeModePreference;
+  timeZone: string;
+  emailNewSession: boolean;
+  emailReschedule: boolean;
 };
 
 export type UserPreferencesEnvelope = {

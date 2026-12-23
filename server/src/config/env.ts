@@ -76,8 +76,10 @@ export type AppConfig = {
   mongoUsername: string;
   mongoPassword: string;
   dbName: string;
+  redisUrl: string;
   corsAllowedOrigins: string[];
   frontendUrl: string;
+  publicApiUrl: string;
   jwtSecret: string;
   jwtExpiresInSeconds: number;
   authCookieName: string;
@@ -88,6 +90,7 @@ export type AppConfig = {
   resendFromEmail: string;
   resendReplyTo: string;
   localEmailFilePath: string;
+  mailCatcherUrl: string;
   googleClientId: string;
   googleClientSecret: string;
   googleRedirectUri: string;
@@ -122,8 +125,10 @@ export function getAppConfig(): AppConfig {
     mongoUsername: process.env.MONGO_INITDB_ROOT_USERNAME ?? "",
     mongoPassword: process.env.MONGO_INITDB_ROOT_PASSWORD ?? "",
     dbName: DATABASE_NAME,
+    redisUrl: process.env.REDIS_URL?.trim() ?? "",
     corsAllowedOrigins: parseCommaSeparatedList(process.env.CORS_ALLOWED_ORIGINS),
     frontendUrl: process.env.FRONTEND_URL ?? DEFAULT_FRONTEND_URL,
+    publicApiUrl: process.env.PUBLIC_API_URL?.trim() ?? "",
     jwtSecret: process.env.JWT_SECRET ?? "",
     jwtExpiresInSeconds: AUTH_TOKEN_MAX_AGE_SECONDS,
     authCookieName,
@@ -134,6 +139,7 @@ export function getAppConfig(): AppConfig {
     resendFromEmail: process.env.RESEND_FROM_EMAIL ?? "",
     resendReplyTo: process.env.RESEND_REPLY_TO ?? "",
     localEmailFilePath: process.env.LOCAL_EMAIL_FILE_PATH ?? "",
+    mailCatcherUrl: process.env.MAIL_CATCHER_URL?.trim() ?? "",
     googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
     googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() ?? "",

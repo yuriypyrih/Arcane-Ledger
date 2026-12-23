@@ -17,6 +17,7 @@ import { formatAuthDate, getApiErrorMessage } from "./authPageUtils";
 import AccountNicknameModal from "./AccountNicknameModal";
 import AccountPasswordModal from "./AccountPasswordModal";
 import AccountPrivilegesSection from "./AccountPrivilegesSection";
+import SessionPreferencesSection from "./SessionPreferencesSection";
 import styles from "./AuthPages.module.css";
 
 type AccountDetailCardProps = {
@@ -287,6 +288,8 @@ function AccountPage() {
               </ActionButton>
             </div>
           </section>
+
+          <SessionPreferencesSection />
 
           <PwaInstallPanel />
         </div>

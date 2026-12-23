@@ -824,7 +824,7 @@ export async function getMemberVisiblePartyGroupLiveEncounter(options: {
   return {
     partyGroupId: getDocumentId(partyGroup),
     liveEncounterTracker: campaign
-      ? await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign)
+      ? await toMemberVisibleCampaignLiveEncounterTrackerDetailRecord(campaign, options.ownerId)
       : null
   };
 }
