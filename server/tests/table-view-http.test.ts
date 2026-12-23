@@ -148,3 +148,101 @@ it("lists the initiative order for any member with no numbers", async () => {
   // Fields the GM never shares players stay off the wire.
   expect(JSON.stringify(view.body)).not.toMatch(/sessionNotes|gmNotes|dmDescription/);
 });
+
+const creatureEntry = {
+  key: "goblin",
+  name: "Goblin",
+  armor_class: 15,
+  resistances_and_immunities: {
+    damage_resistances_display: "Fire",
+    damage_resistances: [{ name: "Fire" }],
+    condition_immunities_display: null,
+    condition_immunities: []
+  }
+};
+
+async function startWithCreature() {
+  const id = await createPartyCampaign(gm, [player]);
+  const partyId = (await Campaign.findById(id).lean())?.selectedPartyId;
+  const members = await CharacterSheet.find({ partyGroupId: partyId }).select("_id").lean();
+  await PartyGroup.updateOne({ _id: partyId }, { $set: { characterIds: members.map((member) => member._id) } });
+  const encounter = (await gm.post(`/api/v1/campaigns/${id}/prepared-encounters`).send({ name: "Ambush" }).expect(201)).body.patch
+    .preparedEncounters[0].id as string;
+  await gm
+    .put(`/api/v1/campaigns/${id}/prepared-encounters/${encounter}/creatures/gob`)
+    .send({
+      id: "gob",
+      name: "Gob the Goblin",
+      type: "humanoid",
+      description: "Secret: flees at half health.",
+      maxHitPoints: 12,
+      currentHitPoints: 4,
+      temporaryHitPoints: 0,
+      duration: {},
+      inheritedCreatureEntry: creatureEntry
+    })
+    .expect(200);
+  await gm.post(`/api/v1/campaigns/${id}/live-encounter`).send({ preparedEncounterId: encounter }).expect(201);
+  const live = (await gm.get(`/api/v1/campaigns/${id}`).expect(200)).body.campaign.liveEncounterTracker;
+  await gm
+    .patch(`/api/v1/campaigns/${id}/live-encounter`)
+    .send({
+      roundNumber: 1,
+      revision: live.revision,
+      activeParticipantId: null,
+      partyMembers: live.partyMembers,
+      creatures: [],
+      initiativeOrder: live.creatures.map((ref: object) => ({ ...ref, initiative: 12 }))
+    })
+    .expect(200);
+
+  return id;
+}
+
+it("shows players a creature only as much as the campaign's visibility settings allow", async () => {
+  const id = await startWithCreature();
+  const view = async (agent: typeof player) => JSON.stringify((await agent.get(`/api/v1/campaigns/${id}/table`).expect(200)).body.tracker);
+
+  const hidden = await view(player);
+  expect(hidden).toContain("Gob the Goblin");
+  expect(hidden).not.toMatch(/currentHitPoints|maxHitPoints|armor_class|Secret: flees/);
+
+  await gm
+    .patch(`/api/v1/campaigns/${id}/visibility-settings`)
+    .send({
+      showVitalityStatus: true,
+      showHpBar: true,
+      showArmorClass: true,
+      showResistancesAndImmunities: true,
+      showDmDescription: true
+    })
+    .expect(200);
+
+  const shown = await view(player);
+  expect(shown).toMatch(/"currentHitPoints":4/);
+  expect(shown).toMatch(/"maxHitPoints":12/);
+  expect(shown).toMatch(/"armor_class":15/);
+  expect(shown).toContain("Fire");
+  expect(shown).toContain("Secret: flees at half health.");
+  // The GM sees the full record regardless, and an outsider sees nothing.
+  expect(JSON.stringify((await gm.get(`/api/v1/campaigns/${id}/table`).expect(200)).body.tracker)).toContain("Gob the Goblin");
+  await outsider.get(`/api/v1/campaigns/${id}/table`).expect(404);
+});
+
+it("rate limits picture writes per campaign without blocking reads or other campaigns", async () => {
+  const busy = await createPartyCampaign(gm, [player]);
+  const quiet = await createPartyCampaign(gm, [player]);
+  const post = (id: string) => gm.post(`/api/v1/campaigns/${id}/table/pictures`).send({ url: "https://images.example.com/a.png" });
+
+  // 30 writes are allowed in a minute. The library holds 30, so the 31st is stopped by the limiter first.
+  for (let write = 0; write < 30; write += 1) {
+    const response = await post(busy);
+    expect([201, 409]).toContain(response.status);
+  }
+  const limited = await post(busy);
+
+  expect(limited.status).toBe(429);
+  await gm.get(`/api/v1/campaigns/${busy}/table`).expect(200);
+  await player.get(`/api/v1/campaigns/${busy}/table`).expect(200);
+  await post(quiet).expect(201);
+});
