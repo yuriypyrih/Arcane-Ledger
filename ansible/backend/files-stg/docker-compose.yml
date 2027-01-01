@@ -1,0 +1,38 @@
+services:
+  al-stg:
+    image: lausi95/arcane-ledger-backend:stg
+    networks: [traefik]
+    env_file: [ arcane-ledger-backend.env ]
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.alb-stg.rule=Host(`stg.backend.arcane-ledger.com`)
+      - traefik.http.routers.alb-stg.entrypoints=websecure
+      - traefik.http.routers.alb-stg.tls.certresolver=letsencrypt
+      - traefik.http.routers.alb-stg.middlewares=alb-stg-noindex
+      - traefik.http.middlewares.alb-stg-noindex.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow
+
+  # Named differently from the production `mongodb` service: both share the
+  # external traefik network, where identical service names would resolve to
+  # either database.
+  mongodb-stg:
+    image: mongo:8.3.13
+    networks: [traefik]
+    env_file: [ mongo.env ]
+    volumes: [arcane-ledger-stg-mongodb:/data/db]
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.tcp.routers.mongodb-stg.rule=HostSNI(`*`)
+      - traefik.tcp.routers.mongodb-stg.entrypoints=mongodb-stg
+      - traefik.tcp.routers.mongodb-stg.tls=false
+      - traefik.tcp.routers.mongodb-stg.service=mongodb-stg
+      - traefik.tcp.services.mongodb-stg.loadbalancer.server.port=27017
+
+networks:
+  traefik:
+    external: true
+    name: traefik
+
+volumes:
+  arcane-ledger-stg-mongodb:

@@ -139,6 +139,30 @@ cd server && npm run build
 The frontend expects `VITE_API_BASE_URL` to point at the backend API root. The backend expects a
 MongoDB connection and the environment values shown in `server/.env.example`.
 
+## Staging
+
+A staging environment runs next to production on the same host, behind the same Traefik instance:
+
+- Frontend: `https://stg.arcane-ledger.com` (behind Traefik basic auth)
+- Backend: `https://stg.backend.arcane-ledger.com`
+- MongoDB: its own container and volume, reachable on port `27018`
+
+Deploy it with the manually triggered GitHub Actions workflows **Build and Deploy Frontend
+(Staging)** and **Build and Deploy Backend (Staging)**. The branch selected in "Run workflow" is the
+one that gets built. Staging images are pushed under the `stg` tag; production keeps `latest`.
+
+The staging files live in `ansible/*/deploy-stg.yml` and `ansible/*/files-stg/`. The frontend's API
+URL and Sentry environment are Docker build arguments set by the staging workflow.
+
+Prerequisites outside this repository:
+
+- Traefik needs a TCP entrypoint named `mongodb-stg` listening on `:27018`, with that port published.
+- `ansible/backend/files-stg/` needs vault-encrypted `arcane-ledger-backend.env` and `mongo.env`
+  files, using the same vault password as production. Compared with production, at least these
+  values must differ: `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `MONGODB_URI` (host `mongodb-stg`),
+  `JWT_SECRET`, `GOOGLE_REDIRECT_URI`, `SENTRY_ENVIRONMENT`, the `CHARACTER_AVATAR_S3_*` values, and
+  the MongoDB root credentials.
+
 ## Project Notes
 
 Arcane Ledger is unofficial, free, noncommercial fan software for supporting tabletop play. The

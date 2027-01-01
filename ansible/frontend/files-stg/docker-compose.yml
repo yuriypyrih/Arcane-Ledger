@@ -1,0 +1,31 @@
+services:
+  al-frontend-stg:
+    image: lausi95/arcane-ledger-frontend:stg
+    networks: [traefik]
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.alf-stg.loadbalancer.server.port=3000
+
+      - traefik.http.routers.alf-stg.rule=Host(`stg.arcane-ledger.com`)
+      - traefik.http.routers.alf-stg.entrypoints=websecure
+      - traefik.http.routers.alf-stg.tls.certresolver=letsencrypt
+      - traefik.http.routers.alf-stg.service=alf-stg
+      - traefik.http.routers.alf-stg.middlewares=alf-stg-auth,alf-stg-noindex
+
+      # Browsers fetch the PWA manifest without credentials, so it is served
+      # without basic auth; otherwise staging cannot be installed as an app.
+      - traefik.http.routers.alf-stg-manifest.rule=Host(`stg.arcane-ledger.com`) && Path(`/manifest.webmanifest`)
+      - traefik.http.routers.alf-stg-manifest.entrypoints=websecure
+      - traefik.http.routers.alf-stg-manifest.tls.certresolver=letsencrypt
+      - traefik.http.routers.alf-stg-manifest.service=alf-stg
+      - traefik.http.routers.alf-stg-manifest.middlewares=alf-stg-noindex
+
+      # htpasswd entry; every `$` is doubled to escape compose interpolation.
+      - traefik.http.middlewares.alf-stg-auth.basicauth.users=dev:$$apr1$$DU4uUgh9$$Vg1ZnXBlX7RuH7YSKdqR/0
+      - traefik.http.middlewares.alf-stg-noindex.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow
+
+networks:
+  traefik:
+    external: true
+    name: traefik
